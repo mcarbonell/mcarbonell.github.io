@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Research — mcarbonell.lab</title>
+<meta name="description" content="Research lines and open-source repositories by Mario Raúl Carbonell Martínez.">
+<meta property="og:title" content="Research — mcarbonell.lab">
+<meta property="og:description" content="Research lines and open-source repositories by Mario Raúl Carbonell Martínez.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mcarbonell.github.io/research/">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="mcarbonell.lab RSS" href="../feed.xml">
+<link rel="stylesheet" href="../styles.css">
+<script src="../theme.js"></script>
+
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="../index.html">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span class="brand-name">mcarbonell.lab</span>
+      <span class="brand-sub">// independent AI research</span>
+    </a>
+    <nav class="nav-tabs" aria-label="Primary">
+        <a class="nav-tab" href="../index.html">01/blog</a>
+        <a class="nav-tab active" href="../research/index.html">02/research</a>
+        <a class="nav-tab" href="../about/index.html">03/about</a>
+      <span class="nav-sep" aria-hidden="true"></span>
+      <a class="nav-tab" href="https://github.com/mcarbonell" target="_blank" rel="noopener">github ↗</a>
+      <a class="nav-tab" href="../feed.xml">rss</a>
+      <button id="theme-toggle" class="theme-btn" type="button" aria-label="Toggle theme">☾</button>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+<header class="page-head">
+  <h1>Research &amp; Code</h1>
+  <p>Selected lines from 44 public repositories — grouped by research theme, including audited negative results. Full list on <a href="https://github.com/mcarbonell?tab=repositories" target="_blank" rel="noopener">GitHub ↗</a>.</p>
+</header>
+
+<div class="filter-bar" role="group" aria-label="Filter research lines">
+  <button class="filter-btn active" type="button" data-filter-cat="all">all</button><button class="filter-btn" type="button" data-filter-cat="architectures">architectures</button><button class="filter-btn" type="button" data-filter-cat="optimisation">optimisation</button><button class="filter-btn" type="button" data-filter-cat="agents">agents</button><button class="filter-btn" type="button" data-filter-cat="interpretability">interpretability</button><button class="filter-btn" type="button" data-filter-cat="algorithms">algorithms</button>
+</div>
+
+<section class="research-group" data-research-cat="architectures">
+  <h2 class="group-title">Efficient &amp; Hardware-Aware Architectures</h2>
+  <div class="research-list">
+    <div class="repo-row">
+      <div>
+        <div class="repo-name"><a href="https://github.com/mcarbonell/cortical-microcolumns" target="_blank" rel="noopener">cortical-microcolumns</a></div>
+        <div class="repo-metric">L1-resident O(1) · C11 micro-kernel</div>
+        <div class="repo-lang">Python / C11 AVX2</div>
+      </div>
+      <div>
+        <p class="repo-desc">Cortical Microcolumn Transformers (CMCT): replacing O(L·D²) layer-specific FFNs with weight-shared nonlinear microcolumns over 2D topographic hidden manifolds and a native C11 AVX2 micro-kernel.</p>
+        <div class="repo-links"><a href="https://github.com/mcarbonell/cortical-microcolumns" target="_blank" rel="noopener">repo ↗</a></div>
+      </div>
+    </div>
+    <div class="repo-row">
+      <div>
+        <div class="repo-name"><a href="https://github.com/mcarbonell/dirichlet-regularization" target="_blank" rel="noopener">dirichlet-regularization</a></div>
+        <div class="repo-metric">&lt;1.0 bpp Base-3 · &lt;1 MB SRAM</div>
+        <div class="repo-lang">Python</div>
+      </div>
+      <div>
+        <p class="repo-desc">2D Dirichlet weight regularization for spectral energy compaction, sub-1.0 bpp Base-3 trit quantization (.tritq), and zero-copy streaming DMA inference in under 1 MB SRAM.</p>
+        <div class="repo-links"><a href="https://github.com/mcarbonell/dirichlet-regularization" target="_blank" rel="noopener">repo ↗</a></div>
+      </div>
+    </div>
+    <div class="repo-row">
+      <div>
+        <div class="repo-name"><a href="https://github.com/mcarbonell/delta-phase" target="_blank" rel="noopener">delta-phase</a></div>
+        <div class="repo-metric">O(N) complex phase memory</div>
+        <div class="repo-lang">Python</div>
+      </div>
+      <div>
+        <p class="repo-desc">Subquadratic architecture replacing quadratic softmax attention and dense FFNs with chunkwise-parallel complex phase delta-rule memory and a learnable spectral substrate (FWHT + DCT + Haar).</p>
+        <div class="repo-links"><a href="https://github.com/mcarbonell/delta-phase" target="_blank" rel="noopener">repo ↗</a></div>
+      </div>
+    </div>
+    <div class="repo-row">
+      <div>
+        <div class="repo-name"><a href="https://github.com/mcarbonell/phase-attention" target="_blank" rel="noopener">phase-attention</a></div>
+        <div class="repo-metric">Multiplier-free U(1) · Edge/TinyML</div>
+        <div class="repo-lang">Python</div>
+      </div>
+      <div>
+        <p class="repo-desc">Multiplier-free, exact O(N) linear attention on the unit circle U(1) designed for ultra-low-power Edge AI and TinyML.</p>
+        <div class="repo-links"><a href="https://github.com/mcarbonell/phase-attention" target="_blank" rel="noopener">repo ↗</a></div>
+      </div>
+    </div>
+    <div class="repo-row">
+      <div>
+        <div class="repo-name"><a href="https://github.com/mcarbonell/spec-wave" target="_blank" rel="noopener">spec-wave</a></div>
+        <div class="repo-metric">Audited negative · 2.23× spec-dec</div>
+        <div class="repo-lang">Python</div>
+      </div>
+      <div>
+        <p class="repo-desc">2D wavelet non-autoregressive language synthesis up to 200M tokens. Jointly audited negative result (~337 PPL entropic floor, hypothesis withdrawn); yielded multi-token speculative decoding v2 (2.23× fewer forward passes, 1.17× net CPU speedup).</p>
+        <div class="repo-links"><a href="https://github.com/mcarbonell/spec-wave" target="_blank" rel="noopener">repo ↗</a> <a href="https://github.com/mcarbonell/spec-wave/blob/main/docs/auditoria_conjunta_2026-08-21.md" target="_blank" rel="noopener">joint audit ↗</a></div>
+      </div>
+    </div>
+    <div class="repo-row">
+      <div>
+        <div class="repo-name"><a href="https://github.com/mcarbonell/attention-neuron" target="_blank" rel="noopener">attention-neuron</a></div>
+        <div class="repo-metric">287+ prototypes · 99.11% MQAR</div>
+        <div class="repo-lang">Python</div>
+      </div>
+      <div>
+        <p class="repo-desc">Testing the thesis that learning is attention over frozen substrates: low-rank multiplicative gating, spectral orthogonal bases (DCT/Walsh), complex phase mixers and conformal geometry. Complex delta-rule MQAR: 99.11% vs 51.69% real DeltaNet.</p>
+        <div class="repo-links"><a href="https://github.com/mcarbonell/attention-neuron" target="_blank" rel="noopener">repo ↗</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="research-group" data-research-cat="optimisation">
+  <h2 class="group-title">Black-Box Optimisation &amp; PEFT</h2>
+  <div class="research-list">
+    <div class="repo-row">
+      <div>
+        <div class="repo-name"><a href="https://github.com/mcarbonell/cameo-zo" target="_blank" rel="noopener">cameo-zo</a></div>
+        <div class="repo-metric">65.90% vs 10.60% MeZO · 3.13× faster</div>
+        <div class="repo-lang">Python</div>
+      </div>
+      <div>
+        <p class="repo-desc">Zeroth-order deep network optimisation without backpropagation via structured low-rank subspaces, defeating isotropic gradient variance collapse on a 15,000-forward-pass MNIST benchmark (109K params).</p>
+        <div class="repo-links"><a href="https://github.com/mcarbonell/cameo-zo" target="_blank" rel="noopener">repo ↗</a></div>
+      </div>
+    </div>
+    <div class="repo-row">
+      <div>
+        <div class="repo-name"><a href="https://github.com/mcarbonell/dge-optimizer" target="_blank" rel="noopener">dge-optimizer</a></div>
+        <div class="repo-metric">O(log D) zeroth-order</div>
+        <div class="repo-lang">Python</div>
+      </div>
+      <div>
+        <p class="repo-desc">Memory-efficient, gradient-free optimizer tackling the curse of dimensionality in black-box ML with O(log D) gradient estimation and no backpropagation.</p>
+        <div class="repo-links"><a href="https://github.com/mcarbonell/dge-optimizer" target="_blank" rel="noopener">repo ↗</a></div>
+      </div>
+    </div>
+    <div class="repo-row">
+      <div>
+        <div class="repo-name"><a href="https://github.com/mcarbonell/smo-optimizer" target="_blank" rel="noopener">smo-optimizer</a></div>
+        <div class="repo-metric">60–93% less optimizer state RAM</div>
+        <div class="repo-lang">Python</div>
+      </div>
+      <div>
+        <p class="repo-desc">State Memory Optimizer for PyTorch designed to address the deep learning memory wall while retaining training accuracy.</p>
+        <div class="repo-links"><a href="https://github.com/mcarbonell/smo-optimizer" target="_blank" rel="noopener">repo ↗</a></div>
+      </div>
+    </div>
+    <div class="repo-row">
+      <div>
+        <div class="repo-name"><a href="https://github.com/mcarbonell/spec-rama" target="_blank" rel="noopener">spec-rama</a></div>
+        <div class="repo-metric">224 params / 0.88 KB adapters</div>
+        <div class="repo-lang">Python</div>
+      </div>
+      <div>
+        <p class="repo-desc">PEFT combining Greedy TSP / bipartite weight permutation with spectral core adaptation (DCT, FWHT, wavelets) and RAMA modulation across 12 documented benchmark experiments.</p>
+        <div class="repo-links"><a href="https://github.com/mcarbonell/spec-rama" target="_blank" rel="noopener">repo ↗</a></div>
+      </div>
+    </div>
+    <div class="repo-row">
+      <div>
+        <div class="repo-name"><a href="https://github.com/mcarbonell/rama-lora" target="_blank" rel="noopener">rama-lora</a></div>
+        <div class="repo-metric">Multiplicative + Additive PEFT</div>
+        <div class="repo-lang">Python</div>
+      </div>
+      <div>
+        <p class="repo-desc">Residual Additive-Multiplicative Adaptation for PyTorch models combining multiplicative modulation with low-rank additive updates.</p>
+        <div class="repo-links"><a href="https://github.com/mcarbonell/rama-lora" target="_blank" rel="noopener">repo ↗</a></div>
+      </div>
+    </div>
+    <div class="repo-row">
+      <div>
+        <div class="repo-name"><a href="https://github.com/mcarbonell/cyberpid" target="_blank" rel="noopener">cyberpid</a></div>
+        <div class="repo-metric">Classical PID control in PyTorch</div>
+        <div class="repo-lang">Python</div>
+      </div>
+      <div>
+        <p class="repo-desc">Industrial-grade PID optimizer bringing classical Proportional-Integral-Derivative control theory and hyper-inertia dynamics to deep learning.</p>
+        <div class="repo-links"><a href="https://github.com/mcarbonell/cyberpid" target="_blank" rel="noopener">repo ↗</a></div>
+      </div>
+    </div>
+    <div class="repo-row">
+      <div>
+        <div class="repo-name"><a href="https://github.com/mcarbonell/seismic-descent" target="_blank" rel="noopener">seismic-descent</a></div>
+        <div class="repo-metric">GRF landscape perturbation</div>
+        <div class="repo-lang">Python</div>
+      </div>
+      <div>
+        <p class="repo-desc">Stochastic optimisation algorithm that cyclically perturbs the target landscape using spatially correlated Gaussian Random Fields (via RFF) to escape local minima.</p>
+        <div class="repo-links"><a href="https://github.com/mcarbonell/seismic-descent" target="_blank" rel="noopener">repo ↗</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="research-group" data-research-cat="agents">
+  <h2 class="group-title">Autonomous Agents &amp; Cognitive Control</h2>
+  <div class="research-list">
+    <div class="repo-row">
+      <div>
+        <div class="repo-name"><a href="https://github.com/mcarbonell/soma" target="_blank" rel="noopener">soma</a></div>
+        <div class="repo-metric">132-turn TinyC · 99-turn chess · 660 LOC lite</div>
+        <div class="repo-lang">JavaScript</div>
+      </div>
+      <div>
+        <p class="repo-desc">Sovereign Operating Memory Architecture — four-layer cognitive architecture (bounded working attention L1, immutable episodic ledger L2, persistent knowledge L3, environment grounding L4) regulated by somatic context pressure (P_m). Zero fine-tuning.</p>
+        <div class="repo-links"><a href="https://github.com/mcarbonell/soma" target="_blank" rel="noopener">repo ↗</a> <a href="https://github.com/mcarbonell/soma-lite" target="_blank" rel="noopener">soma-lite ↗</a> <a href="https://doi.org/10.5281/zenodo.19354872" target="_blank" rel="noopener">Zenodo DOI ↗</a></div>
+      </div>
+    </div>
+    <div class="repo-row">
+      <div>
+        <div class="repo-name"><a href="https://github.com/mcarbonell/soma-robot" target="_blank" rel="noopener">soma-robot</a></div>
+        <div class="repo-metric">Subsumption + Homeostasis + SOMA</div>
+        <div class="repo-lang">Blueprint</div>
+      </div>
+      <div>
+        <p class="repo-desc">Autonomic indefinite-endurance robotics blueprint unifying biomimetic subsumption, cybernetic homeostasis, and the SOMA cognitive agent protocol.</p>
+        <div class="repo-links"><a href="https://github.com/mcarbonell/soma-robot" target="_blank" rel="noopener">repo ↗</a></div>
+      </div>
+    </div>
+    <div class="repo-row">
+      <div>
+        <div class="repo-name"><a href="https://github.com/mcarbonell/sentient-npc-architecture" target="_blank" rel="noopener">sentient-npc-architecture</a></div>
+        <div class="repo-metric">Systemic game AI + LLM agents</div>
+        <div class="repo-lang">Design</div>
+      </div>
+      <div>
+        <p class="repo-desc">Technical framework bridging deep systemic simulation (RimWorld, The Sims, RDR2) and generative LLM agents under strict CPU/GPU efficiency constraints.</p>
+        <div class="repo-links"><a href="https://github.com/mcarbonell/sentient-npc-architecture" target="_blank" rel="noopener">repo ↗</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="research-group" data-research-cat="interpretability">
+  <h2 class="group-title">Interpretability &amp; Alignment</h2>
+  <div class="research-list">
+    <div class="repo-row">
+      <div>
+        <div class="repo-name"><a href="https://github.com/mcarbonell/consciousness-valence-experiments" target="_blank" rel="noopener">consciousness-valence-experiments</a></div>
+        <div class="repo-metric">Causal steering &amp; ablation · Open-weights LLMs</div>
+        <div class="repo-lang">Python</div>
+      </div>
+      <div>
+        <p class="repo-desc">Mechanistic interpretability and causal steering/ablation benchmarks testing self-referential functional valence (V_1p), layer-wise reappraisal, and motor coupling in open-weights LLMs.</p>
+        <div class="repo-links"><a href="https://github.com/mcarbonell/consciousness-valence-experiments" target="_blank" rel="noopener">repo ↗</a></div>
+      </div>
+    </div>
+    <div class="repo-row">
+      <div>
+        <div class="repo-name"><a href="https://github.com/mcarbonell/empathy-alignment" target="_blank" rel="noopener">empathy-alignment</a></div>
+        <div class="repo-metric">V_1p / V_3p · Empathic coupling (A_emp)</div>
+        <div class="repo-lang">Framework</div>
+      </div>
+      <div>
+        <p class="repo-desc">Formal and mechanistic framework for computational consciousness, latent valence interpretability, empathic coupling, and cybernetic AI safety.</p>
+        <div class="repo-links"><a href="https://github.com/mcarbonell/empathy-alignment" target="_blank" rel="noopener">repo ↗</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="research-group" data-research-cat="algorithms">
+  <h2 class="group-title">Classical Algorithms, Search &amp; Chess</h2>
+  <div class="research-list">
+    <div class="repo-row">
+      <div>
+        <div class="repo-name"><a href="https://github.com/mcarbonell/neural-tablebases" target="_blank" rel="noopener">neural-tablebases</a></div>
+        <div class="repo-metric">99.93% accuracy · 79.7× vs Syzygy</div>
+        <div class="repo-lang">Rust</div>
+      </div>
+      <div>
+        <p class="repo-desc">Chess endgame tablebase compression with geometric position encoding — an exact ground-truth laboratory for testing representation claims before scaling to language.</p>
+        <div class="repo-links"><a href="https://github.com/mcarbonell/neural-tablebases" target="_blank" rel="noopener">repo ↗</a></div>
+      </div>
+    </div>
+    <div class="repo-row">
+      <div>
+        <div class="repo-name"><a href="https://github.com/mcarbonell/chess-movegen-js" target="_blank" rel="noopener">chess-movegen-js</a></div>
+        <div class="repo-metric">7M NPS · x88 &amp; Bitboards · perft verified</div>
+        <div class="repo-lang">Rust / JavaScript</div>
+      </div>
+      <div>
+        <p class="repo-desc">Strictly legal chess move generator with check/checkmate/stalemate detection, tactical analysis and UCI engine support.</p>
+        <div class="repo-links"><a href="https://github.com/mcarbonell/chess-movegen-js" target="_blank" rel="noopener">repo ↗</a></div>
+      </div>
+    </div>
+    <div class="repo-row">
+      <div>
+        <div class="repo-name"><a href="https://github.com/mcarbonell/segment-sort" target="_blank" rel="noopener">segment-sort</a></div>
+        <div class="repo-metric">Adaptive · dynamic √N buffer</div>
+        <div class="repo-lang">JavaScript</div>
+      </div>
+      <div>
+        <p class="repo-desc">Block Merge Segment Sort combining natural run detection, balanced merging, and a dynamic √N buffer.</p>
+        <div class="repo-links"><a href="https://github.com/mcarbonell/segment-sort" target="_blank" rel="noopener">repo ↗</a></div>
+      </div>
+    </div>
+    <div class="repo-row">
+      <div>
+        <div class="repo-name"><a href="https://github.com/mcarbonell/k-alternatives-meta-algorithm" target="_blank" rel="noopener">k-alternatives-meta-algorithm</a></div>
+        <div class="repo-metric">TSP &amp; NP-hard combinatorial search</div>
+        <div class="repo-lang">JavaScript / TypeScript</div>
+      </div>
+      <div>
+        <p class="repo-desc">Stochastic search exploring controlled deviations from a heuristic baseline for TSP and Knapsack, alongside interactive visualisation and dynamic insertion solvers.</p>
+        <div class="repo-links"><a href="https://github.com/mcarbonell/k-alternatives-meta-algorithm" target="_blank" rel="noopener">repo ↗</a> <a href="https://github.com/mcarbonell/sas-solver" target="_blank" rel="noopener">sas-solver ↗</a> <a href="https://github.com/mcarbonell/ripple-insertion" target="_blank" rel="noopener">ripple-insertion ↗</a></div>
+      </div>
+    </div>
+    <div class="repo-row">
+      <div>
+        <div class="repo-name"><a href="https://github.com/mcarbonell/sudoku-solver-python" target="_blank" rel="noopener">sudoku-solver-python</a></div>
+        <div class="repo-metric">~2 nodes avg over 1M puzzles</div>
+        <div class="repo-lang">Python / PHP / JS</div>
+      </div>
+      <div>
+        <p class="repo-desc">Three search algorithms — stochastic tryouts with history heuristic, best-first queue, and iterative deepening backtracking — implemented across Python, PHP and animated JS.</p>
+        <div class="repo-links"><a href="https://github.com/mcarbonell/sudoku-solver-python" target="_blank" rel="noopener">repo ↗</a> <a href="https://github.com/mcarbonell/sudoku-solver-php" target="_blank" rel="noopener">php ↗</a> <a href="https://github.com/mcarbonell/sudoku-solver-js" target="_blank" rel="noopener">js ↗</a></div>
+      </div>
+    </div>
+    <div class="repo-row">
+      <div>
+        <div class="repo-name"><a href="https://github.com/mcarbonell/pac-clasifier" target="_blank" rel="noopener">pac-clasifier</a></div>
+        <div class="repo-metric">Error-driven supervised clustering</div>
+        <div class="repo-lang">Python</div>
+      </div>
+      <div>
+        <p class="repo-desc">Purifying Archetype Classifier: supervised clustering and classification with an error-driven isolation mechanism.</p>
+        <div class="repo-links"><a href="https://github.com/mcarbonell/pac-clasifier" target="_blank" rel="noopener">repo ↗</a></div>
+      </div>
+    </div>
+    <div class="repo-row">
+      <div>
+        <div class="repo-name"><a href="https://github.com/mcarbonell/algo-to-ai" target="_blank" rel="noopener">algo-to-ai</a></div>
+        <div class="repo-metric">First-principles curriculum</div>
+        <div class="repo-lang">Jupyter Notebook</div>
+      </div>
+      <div>
+        <p class="repo-desc">A journey from computational and mathematical first principles to modern AI, written by and for programmers.</p>
+        <div class="repo-links"><a href="https://github.com/mcarbonell/algo-to-ai" target="_blank" rel="noopener">repo ↗</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <span>© 2026 Mario Raúl Carbonell Martínez · Static, zero trackers</span>
+    <div class="footer-links">
+      <a href="../feed.xml">RSS</a>
+      <a href="https://github.com/mcarbonell" target="_blank" rel="noopener">GitHub</a>
+      <a href="mailto:marioraulcarbonell@gmail.com">Email</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

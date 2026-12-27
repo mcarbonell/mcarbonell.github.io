@@ -1,121 +1,72 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mario Raúl Carbonell Martínez — AI Safety Research Engineer</title>
-<meta name="description" content="Independent AI safety researcher. Agent control, evaluation methodology and black-box optimisation. Creator of SOMA and CAMEO-ZO.">
-<meta property="og:title" content="Mario Raúl Carbonell Martínez — AI Safety Research Engineer">
-<meta property="og:description" content="Agent control, evaluation methodology and black-box optimisation.">
+<title>Mario Raúl Carbonell Martínez — mcarbonell.lab</title>
+<meta name="description" content="Independent AI researcher in Valencia. Classical algorithms, hardware-aware architectures, zeroth-order optimisation, agent control and mechanistic interpretability.">
+<meta property="og:title" content="Mario Raúl Carbonell Martínez — mcarbonell.lab">
+<meta property="og:description" content="Independent AI researcher in Valencia. Classical algorithms, hardware-aware architectures, zeroth-order optimisation, agent control and mechanistic interpretability.">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://mcarbonell.github.io/">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="mcarbonell.lab RSS" href="feed.xml">
 <link rel="stylesheet" href="styles.css">
+<script src="theme.js"></script>
+
 </head>
 <body>
-<div class="wrap">
-
-<header class="hero">
-  <p class="eyebrow">Independent researcher · Valencia, Spain</p>
-  <h1>Mario Raúl Carbonell Martínez</h1>
-  <p class="tagline">AI safety research engineer working on <strong>agent control</strong>, <strong>evaluation methodology</strong> and <strong>black-box optimisation</strong> — making the behaviour of long-horizon LLM agents auditable, testable and falsifiable.</p>
-  <nav class="links" aria-label="Primary">
-    <a href="#research">Research</a>
-    <a href="#method">Method</a>
-    <a href="#speaking">Speaking</a>
-    <a href="https://github.com/mcarbonell">GitHub</a>
-    <a href="mailto:marioraulcarbonell@gmail.com">Email</a>
-  </nav>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span class="brand-name">mcarbonell.lab</span>
+      <span class="brand-sub">// independent AI research</span>
+    </a>
+    <nav class="nav-tabs" aria-label="Primary">
+        <a class="nav-tab active" href="./">01/blog</a>
+        <a class="nav-tab" href="research/index.html">02/research</a>
+        <a class="nav-tab" href="about/index.html">03/about</a>
+      <span class="nav-sep" aria-hidden="true"></span>
+      <a class="nav-tab" href="https://github.com/mcarbonell" target="_blank" rel="noopener">github ↗</a>
+      <a class="nav-tab" href="feed.xml">rss</a>
+      <button id="theme-toggle" class="theme-btn" type="button" aria-label="Toggle theme">☾</button>
+    </nav>
+  </div>
 </header>
 
-<main>
+<main class="container">
+<div class="status-bar">
+  <div><span class="status-label">FOCUS:</span>L1-resident transformers · zeroth-order opt · agent control · mechanistic interpretability</div>
+  <div class="status-meta">Valencia, ES · 44 public repos</div>
+</div>
 
-<section id="about">
-  <h2>About</h2>
-  <p>I am an independent researcher and software engineer based in Valencia, Spain. My work evolved from search, game AI and combinatorial optimisation to efficient neural architectures, and now to the control and evaluation of LLM agents. Previous roles include AI programmer for PCFútbol and engineering work at technology startups.</p>
-  <p>Current focus: architectures and instrumentation that make agent behaviour observable at runtime — working memory, calibration and audit trails — plus optimisation methods for settings where gradients are unavailable. I work <em>falsification-first</em>: hypotheses state their refutation conditions in advance, results are multi-seed with standard errors, and negative results are published, not buried.</p>
+<div class="filter-bar" role="group" aria-label="Filter posts by tag">
+  <button class="filter-btn active" type="button" data-filter-tag="all">all</button><button class="filter-btn" type="button" data-filter-tag="notes">notes</button><button class="filter-btn" type="button" data-filter-tag="methodology">methodology</button><button class="filter-btn" type="button" data-filter-tag="algorithms">algorithms</button>
+</div>
+
+<section class="notebook-list" aria-label="Research blog posts">
+  <article class="post-row" data-post-tags="notes,methodology,algorithms">
+    <div class="post-date">2026-12-27</div>
+    <div class="post-tag">[notes]</div>
+    <div class="post-body">
+      <h2><a href="blog/research-log-classical-algorithms-to-modern-ai/index.html">Starting a public lab notebook: from classical algorithms to modern AI</a></h2>
+      <p class="post-summary">Why I am turning this site into a working research notebook — bringing 30 years of chess engines, heuristic search, and low-level engineering to architectures, optimisation, agent control, and interpretability.</p>
+      <div class="post-meta-line">3 min read · notes, methodology, algorithms</div>
+    </div>
+  </article>
 </section>
-
-<section id="research">
-  <h2>Selected research</h2>
-
-  <article class="card">
-    <h3>SOMA <span class="badge">agent control · memory</span></h3>
-    <p>Sovereign Operating Memory Architecture — a four-layer cognitive architecture for long-horizon agents: bounded working attention (L1), immutable episodic ledger (L2), sovereign persistent knowledge (L3) and environment grounding (L4), regulated by an explicit context-pressure signal (somatic pressure, P<sub>m</sub>). Zero-shot governance: no fine-tuning, weights untouched.</p>
-    <p class="meta">Benchmarks: TinyC compiler written from scratch (132 turns) and a perft-verified chess engine (99 turns), both on free-tier Gemini Flash Lite at zero monetary cost.</p>
-    <p class="links-row"><a href="https://github.com/mcarbonell/soma">repo</a> · <a href="https://github.com/mcarbonell/soma-lite">soma-lite (660 LOC)</a> · <a href="https://doi.org/10.5281/zenodo.19354872">Zenodo DOI</a></p>
-  </article>
-
-  <article class="card">
-    <h3>CAMEO-ZO <span class="badge">black-box optimisation</span></h3>
-    <p>Zeroth-order optimisation of deep networks without backpropagation, replacing isotropic gradient estimation with structured low-rank subspaces. In a 15,000-forward-pass MNIST benchmark (109K parameters) against tuned Strong MeZO and SPSA baselines: <strong>65.90% vs 10.60%</strong> final accuracy, at <strong>3.13× lower wall-clock time</strong> (64s vs 200s).</p>
-    <p class="links-row"><a href="https://github.com/mcarbonell/cameo-zo">repo</a></p>
-  </article>
-
-  <article class="card">
-    <h3>spec-rama <span class="badge">PEFT · quantised LLMs</span></h3>
-    <p>Parameter-efficient fine-tuning combining weight permutation (TSP / bipartite) with spectral core adaptation (DCT, FWHT, wavelets). Documented across 12 benchmark experiments (v2–v12), including recovery of block-wise NF4-quantised GPT-2 and cross-layer shared adapters as small as <strong>224 parameters / 0.88&nbsp;KB</strong>.</p>
-    <p class="links-row"><a href="https://github.com/mcarbonell/spec-rama">repo</a></p>
-  </article>
-
-  <article class="card">
-    <h3>DeltaPhase <span class="badge">subquadratic architectures</span></h3>
-    <p>An O(N) architecture replacing quadratic softmax attention and dense FFNs with a chunkwise-parallel complex phase delta-rule memory and a learnable spectral substrate (FWHT + DCT + Haar wavelets), with an empirical scaling roadmap toward a 72M-parameter language baseline.</p>
-    <p class="links-row"><a href="https://github.com/mcarbonell/delta-phase">repo</a></p>
-  </article>
-
-  <article class="card">
-    <h3>SpecWave <span class="badge">audited result · inference</span></h3>
-    <p>A study of 2D wavelet transforms for non-autoregressive language synthesis. After experiments up to 200M tokens and an independent joint audit, the one-shot hypothesis was <strong>withdrawn</strong>: a hard entropic floor (~337 PPL native) makes it non-competitive — a published negative result. The same codebase produced a positive finding: multi-token <strong>speculative decoding v2 with 2.23× fewer forward passes and a 1.17× net CPU speedup</strong>.</p>
-    <p class="links-row"><a href="https://github.com/mcarbonell/spec-wave">repo</a> · <a href="https://github.com/mcarbonell/spec-wave/blob/main/docs/auditoria_conjunta_2026-08-21.md">joint audit</a></p>
-  </article>
-
-  <article class="card">
-    <h3>Attention Neuron <span class="badge">neural architectures</span></h3>
-    <p>A framework testing the thesis that learning is attention over frozen substrates rather than weight sculpting: low-rank multiplicative gating, spectral bases (DCT/Walsh), complex phase mixers and conformal geometry — across 287+ documented prototypes. Highlights: complex delta-rule MQAR at <strong>99.11% vs 51.69%</strong> for a real-valued DeltaNet under iso-float conditions; causal-phase nGPT language modelling at 5.35 PPL with 80% fewer parameters.</p>
-    <p class="links-row"><a href="https://github.com/mcarbonell/attention-neuron">repo</a></p>
-  </article>
-
-  <article class="card">
-    <h3>Neural tablebases <span class="badge">verified ground truth</span></h3>
-    <p>Chess endgame tablebase compression with geometric position encoding: <strong>99.93% accuracy on 3-piece endgames at 79.7× compression</strong> versus the Syzygy format — a laboratory for representation claims against exact ground truth before generalising to language domains.</p>
-    <p class="links-row"><a href="https://github.com/mcarbonell/neural-tablebases">repo</a></p>
-  </article>
-
-  <p class="more">Also: <a href="https://github.com/mcarbonell/pac-clasifier">pac-clasifier</a> (purifying archetype supervised clustering), <a href="https://github.com/mcarbonell?tab=repositories">36 public repositories</a> in total — search, sorting, TSP and tooling.</p>
-</section>
-
-<section id="method">
-  <h2>Method</h2>
-  <p>Research practice built for self-deception resistance:</p>
-  <ul>
-    <li><strong>Falsification conditions in advance</strong> — every hypothesis carries its own refutation criterion before the first run.</li>
-    <li><strong>Multi-seed statistics</strong> — ≥5 seeds, standard errors reported; no victory declared below 2·SE.</li>
-    <li><strong>Alternative-cause checklists</strong> — before accepting or discarding a result, rule out bugs, mis-tuned baselines, preprocessing, hyperparameter sweep and sample size.</li>
-    <li><strong>Published negative results</strong> — audits that break a hypothesis are documented in full (see SpecWave).</li>
-    <li><strong>Human-directed, agent-executed</strong> — experiments run through LLM agent loops under an executable governance spec and an immutable JSONL ledger.</li>
-  </ul>
-</section>
-
-<section id="speaking">
-  <h2>Speaking</h2>
-  <p><strong>Invited seminar</strong> — Instituto VRAIN, Universitat Politècnica de València (September 2026): agent architectures, evaluation methodology and the causal chain of this research programme.</p>
-</section>
-
-<section id="contact">
-  <h2>Contact</h2>
-  <ul class="contact-list">
-    <li>Email: <a href="mailto:marioraulcarbonell@gmail.com">marioraulcarbonell@gmail.com</a></li>
-    <li>GitHub: <a href="https://github.com/mcarbonell">github.com/mcarbonell</a></li>
-    <li>Profile: <a href="https://chessprogramming.org/Mario_Carbonell_Martinez">Chessprogramming wiki</a></li>
-  </ul>
-</section>
-
 </main>
 
-<footer>
-  <p>© 2026 Mario Raúl Carbonell Martínez · Static site, no trackers · Last updated September 2026</p>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <span>© 2026 Mario Raúl Carbonell Martínez · Static, zero trackers</span>
+    <div class="footer-links">
+      <a href="feed.xml">RSS</a>
+      <a href="https://github.com/mcarbonell" target="_blank" rel="noopener">GitHub</a>
+      <a href="mailto:marioraulcarbonell@gmail.com">Email</a>
+    </div>
+  </div>
 </footer>
-
-</div>
 </body>
 </html>
-

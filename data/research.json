@@ -1,0 +1,226 @@
+{
+  "focus": "L1-resident transformers · zeroth-order opt · agent control · mechanistic interpretability",
+  "repo_count": 44,
+  "groups": [
+    {
+      "id": "architectures",
+      "label": "Efficient & Hardware-Aware Architectures",
+      "items": [
+        {
+          "name": "cortical-microcolumns",
+          "url": "https://github.com/mcarbonell/cortical-microcolumns",
+          "lang": "Python / C11 AVX2",
+          "metric": "L1-resident O(1) · C11 micro-kernel",
+          "desc": "Cortical Microcolumn Transformers (CMCT): replacing O(L·D²) layer-specific FFNs with weight-shared nonlinear microcolumns over 2D topographic hidden manifolds and a native C11 AVX2 micro-kernel."
+        },
+        {
+          "name": "dirichlet-regularization",
+          "url": "https://github.com/mcarbonell/dirichlet-regularization",
+          "lang": "Python",
+          "metric": "<1.0 bpp Base-3 · <1 MB SRAM",
+          "desc": "2D Dirichlet weight regularization for spectral energy compaction, sub-1.0 bpp Base-3 trit quantization (.tritq), and zero-copy streaming DMA inference in under 1 MB SRAM."
+        },
+        {
+          "name": "delta-phase",
+          "url": "https://github.com/mcarbonell/delta-phase",
+          "lang": "Python",
+          "metric": "O(N) complex phase memory",
+          "desc": "Subquadratic architecture replacing quadratic softmax attention and dense FFNs with chunkwise-parallel complex phase delta-rule memory and a learnable spectral substrate (FWHT + DCT + Haar)."
+        },
+        {
+          "name": "phase-attention",
+          "url": "https://github.com/mcarbonell/phase-attention",
+          "lang": "Python",
+          "metric": "Multiplier-free U(1) · Edge/TinyML",
+          "desc": "Multiplier-free, exact O(N) linear attention on the unit circle U(1) designed for ultra-low-power Edge AI and TinyML."
+        },
+        {
+          "name": "spec-wave",
+          "url": "https://github.com/mcarbonell/spec-wave",
+          "lang": "Python",
+          "metric": "Audited negative · 2.23× spec-dec",
+          "desc": "2D wavelet non-autoregressive language synthesis up to 200M tokens. Jointly audited negative result (~337 PPL entropic floor, hypothesis withdrawn); yielded multi-token speculative decoding v2 (2.23× fewer forward passes, 1.17× net CPU speedup).",
+          "extra_links": [
+            { "label": "joint audit", "url": "https://github.com/mcarbonell/spec-wave/blob/main/docs/auditoria_conjunta_2026-08-21.md" }
+          ]
+        },
+        {
+          "name": "attention-neuron",
+          "url": "https://github.com/mcarbonell/attention-neuron",
+          "lang": "Python",
+          "metric": "287+ prototypes · 99.11% MQAR",
+          "desc": "Testing the thesis that learning is attention over frozen substrates: low-rank multiplicative gating, spectral orthogonal bases (DCT/Walsh), complex phase mixers and conformal geometry. Complex delta-rule MQAR: 99.11% vs 51.69% real DeltaNet."
+        }
+      ]
+    },
+    {
+      "id": "optimisation",
+      "label": "Black-Box Optimisation & PEFT",
+      "items": [
+        {
+          "name": "cameo-zo",
+          "url": "https://github.com/mcarbonell/cameo-zo",
+          "lang": "Python",
+          "metric": "65.90% vs 10.60% MeZO · 3.13× faster",
+          "desc": "Zeroth-order deep network optimisation without backpropagation via structured low-rank subspaces, defeating isotropic gradient variance collapse on a 15,000-forward-pass MNIST benchmark (109K params)."
+        },
+        {
+          "name": "dge-optimizer",
+          "url": "https://github.com/mcarbonell/dge-optimizer",
+          "lang": "Python",
+          "metric": "O(log D) zeroth-order",
+          "desc": "Memory-efficient, gradient-free optimizer tackling the curse of dimensionality in black-box ML with O(log D) gradient estimation and no backpropagation."
+        },
+        {
+          "name": "smo-optimizer",
+          "url": "https://github.com/mcarbonell/smo-optimizer",
+          "lang": "Python",
+          "metric": "60–93% less optimizer state RAM",
+          "desc": "State Memory Optimizer for PyTorch designed to address the deep learning memory wall while retaining training accuracy."
+        },
+        {
+          "name": "spec-rama",
+          "url": "https://github.com/mcarbonell/spec-rama",
+          "lang": "Python",
+          "metric": "224 params / 0.88 KB adapters",
+          "desc": "PEFT combining Greedy TSP / bipartite weight permutation with spectral core adaptation (DCT, FWHT, wavelets) and RAMA modulation across 12 documented benchmark experiments."
+        },
+        {
+          "name": "rama-lora",
+          "url": "https://github.com/mcarbonell/rama-lora",
+          "lang": "Python",
+          "metric": "Multiplicative + Additive PEFT",
+          "desc": "Residual Additive-Multiplicative Adaptation for PyTorch models combining multiplicative modulation with low-rank additive updates."
+        },
+        {
+          "name": "cyberpid",
+          "url": "https://github.com/mcarbonell/cyberpid",
+          "lang": "Python",
+          "metric": "Classical PID control in PyTorch",
+          "desc": "Industrial-grade PID optimizer bringing classical Proportional-Integral-Derivative control theory and hyper-inertia dynamics to deep learning."
+        },
+        {
+          "name": "seismic-descent",
+          "url": "https://github.com/mcarbonell/seismic-descent",
+          "lang": "Python",
+          "metric": "GRF landscape perturbation",
+          "desc": "Stochastic optimisation algorithm that cyclically perturbs the target landscape using spatially correlated Gaussian Random Fields (via RFF) to escape local minima."
+        }
+      ]
+    },
+    {
+      "id": "agents",
+      "label": "Autonomous Agents & Cognitive Control",
+      "items": [
+        {
+          "name": "soma",
+          "url": "https://github.com/mcarbonell/soma",
+          "lang": "JavaScript",
+          "metric": "132-turn TinyC · 99-turn chess · 660 LOC lite",
+          "desc": "Sovereign Operating Memory Architecture — four-layer cognitive architecture (bounded working attention L1, immutable episodic ledger L2, persistent knowledge L3, environment grounding L4) regulated by somatic context pressure (P_m). Zero fine-tuning.",
+          "extra_links": [
+            { "label": "soma-lite", "url": "https://github.com/mcarbonell/soma-lite" },
+            { "label": "Zenodo DOI", "url": "https://doi.org/10.5281/zenodo.19354872" }
+          ]
+        },
+        {
+          "name": "soma-robot",
+          "url": "https://github.com/mcarbonell/soma-robot",
+          "lang": "Blueprint",
+          "metric": "Subsumption + Homeostasis + SOMA",
+          "desc": "Autonomic indefinite-endurance robotics blueprint unifying biomimetic subsumption, cybernetic homeostasis, and the SOMA cognitive agent protocol."
+        },
+        {
+          "name": "sentient-npc-architecture",
+          "url": "https://github.com/mcarbonell/sentient-npc-architecture",
+          "lang": "Design",
+          "metric": "Systemic game AI + LLM agents",
+          "desc": "Technical framework bridging deep systemic simulation (RimWorld, The Sims, RDR2) and generative LLM agents under strict CPU/GPU efficiency constraints."
+        }
+      ]
+    },
+    {
+      "id": "interpretability",
+      "label": "Interpretability & Alignment",
+      "items": [
+        {
+          "name": "consciousness-valence-experiments",
+          "url": "https://github.com/mcarbonell/consciousness-valence-experiments",
+          "lang": "Python",
+          "metric": "Causal steering & ablation · Open-weights LLMs",
+          "desc": "Mechanistic interpretability and causal steering/ablation benchmarks testing self-referential functional valence (V_1p), layer-wise reappraisal, and motor coupling in open-weights LLMs."
+        },
+        {
+          "name": "empathy-alignment",
+          "url": "https://github.com/mcarbonell/empathy-alignment",
+          "lang": "Framework",
+          "metric": "V_1p / V_3p · Empathic coupling (A_emp)",
+          "desc": "Formal and mechanistic framework for computational consciousness, latent valence interpretability, empathic coupling, and cybernetic AI safety."
+        }
+      ]
+    },
+    {
+      "id": "algorithms",
+      "label": "Classical Algorithms, Search & Chess",
+      "items": [
+        {
+          "name": "neural-tablebases",
+          "url": "https://github.com/mcarbonell/neural-tablebases",
+          "lang": "Rust",
+          "metric": "99.93% accuracy · 79.7× vs Syzygy",
+          "desc": "Chess endgame tablebase compression with geometric position encoding — an exact ground-truth laboratory for testing representation claims before scaling to language."
+        },
+        {
+          "name": "chess-movegen-js",
+          "url": "https://github.com/mcarbonell/chess-movegen-js",
+          "lang": "Rust / JavaScript",
+          "metric": "7M NPS · x88 & Bitboards · perft verified",
+          "desc": "Strictly legal chess move generator with check/checkmate/stalemate detection, tactical analysis and UCI engine support."
+        },
+        {
+          "name": "segment-sort",
+          "url": "https://github.com/mcarbonell/segment-sort",
+          "lang": "JavaScript",
+          "metric": "Adaptive · dynamic √N buffer",
+          "desc": "Block Merge Segment Sort combining natural run detection, balanced merging, and a dynamic √N buffer."
+        },
+        {
+          "name": "k-alternatives-meta-algorithm",
+          "url": "https://github.com/mcarbonell/k-alternatives-meta-algorithm",
+          "lang": "JavaScript / TypeScript",
+          "metric": "TSP & NP-hard combinatorial search",
+          "desc": "Stochastic search exploring controlled deviations from a heuristic baseline for TSP and Knapsack, alongside interactive visualisation and dynamic insertion solvers.",
+          "extra_links": [
+            { "label": "sas-solver", "url": "https://github.com/mcarbonell/sas-solver" },
+            { "label": "ripple-insertion", "url": "https://github.com/mcarbonell/ripple-insertion" }
+          ]
+        },
+        {
+          "name": "sudoku-solver-python",
+          "url": "https://github.com/mcarbonell/sudoku-solver-python",
+          "lang": "Python / PHP / JS",
+          "metric": "~2 nodes avg over 1M puzzles",
+          "desc": "Three search algorithms — stochastic tryouts with history heuristic, best-first queue, and iterative deepening backtracking — implemented across Python, PHP and animated JS.",
+          "extra_links": [
+            { "label": "php", "url": "https://github.com/mcarbonell/sudoku-solver-php" },
+            { "label": "js", "url": "https://github.com/mcarbonell/sudoku-solver-js" }
+          ]
+        },
+        {
+          "name": "pac-clasifier",
+          "url": "https://github.com/mcarbonell/pac-clasifier",
+          "lang": "Python",
+          "metric": "Error-driven supervised clustering",
+          "desc": "Purifying Archetype Classifier: supervised clustering and classification with an error-driven isolation mechanism."
+        },
+        {
+          "name": "algo-to-ai",
+          "url": "https://github.com/mcarbonell/algo-to-ai",
+          "lang": "Jupyter Notebook",
+          "metric": "First-principles curriculum",
+          "desc": "A journey from computational and mathematical first principles to modern AI, written by and for programmers."
+        }
+      ]
+    }
+  ]
+}

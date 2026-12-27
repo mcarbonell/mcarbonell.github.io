@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Starting a public lab notebook: from classical algorithms to modern AI — mcarbonell.lab</title>
+<meta name="description" content="Why I am turning this site into a working research notebook — bringing 30 years of chess engines, heuristic search, and low-level engineering to architectures, optimisation, agent control, and interpretability.">
+<meta property="og:title" content="Starting a public lab notebook: from classical algorithms to modern AI — mcarbonell.lab">
+<meta property="og:description" content="Why I am turning this site into a working research notebook — bringing 30 years of chess engines, heuristic search, and low-level engineering to architectures, optimisation, agent control, and interpretability.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://mcarbonell.github.io/blog/research-log-classical-algorithms-to-modern-ai/">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="mcarbonell.lab RSS" href="../../feed.xml">
+<link rel="stylesheet" href="../../styles.css">
+<script src="../../theme.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="../../index.html">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span class="brand-name">mcarbonell.lab</span>
+      <span class="brand-sub">// independent AI research</span>
+    </a>
+    <nav class="nav-tabs" aria-label="Primary">
+        <a class="nav-tab active" href="../../index.html">01/blog</a>
+        <a class="nav-tab" href="../../research/index.html">02/research</a>
+        <a class="nav-tab" href="../../about/index.html">03/about</a>
+      <span class="nav-sep" aria-hidden="true"></span>
+      <a class="nav-tab" href="https://github.com/mcarbonell" target="_blank" rel="noopener">github ↗</a>
+      <a class="nav-tab" href="../../feed.xml">rss</a>
+      <button id="theme-toggle" class="theme-btn" type="button" aria-label="Toggle theme">☾</button>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+<a class="back-link" href="../../index.html">← back to 01/blog</a>
+
+<article>
+  <header class="article-header">
+    <div class="article-meta">
+      <span>2026-12-27</span>
+      <span>·</span>
+      <span>3 min read</span>
+      <span>·</span>
+      <span class="tag-accent">[notes] · [methodology] · [algorithms]</span>
+    </div>
+    <h1>Starting a public lab notebook: from classical algorithms to modern AI</h1>
+    <p class="article-lead">Why I am turning this site into a working research notebook — bringing 30 years of chess engines, heuristic search, and low-level engineering to architectures, optimisation, agent control, and interpretability.</p>
+  </header>
+
+  <div class="prose">
+<p>Until today this domain was a static one-page CV. Starting now, it is a <strong>public lab notebook</strong>: a place to publish research notes, empirical benchmarks, architecture write-ups, and — just as importantly — <strong>negative results</strong> when a hypothesis breaks under audit.</p>
+<h2>Why this lens</h2>
+<p>Most of my engineering life happened before modern deep learning. I grew up reading every issue of the <em>ICCA Journal</em>, writing chess engines, programming the AI for <em>PC Fútbol</em>, and building production systems across early web infrastructure and startups.</p>
+<p>Working on game trees and combinatorial search for decades leaves two permanent habits:</p>
+<ol><li><strong>Hardware reality beats paper elegance.</strong> On a real CPU, L1 cache residency, memory bandwidth, and branch behaviour matter at least as much as asymptotic FLOP counts.</li><li><strong>Ground truth is unforgiving.</strong> A move generator either passes <code>perft</code> or it has a bug. An endgame tablebase either matches exact minimax or it does not. You cannot talk your way around an incorrect node count.</li></ol>
+<p>When I moved into independent AI research, those same habits naturally pushed me toward questions where classical algorithms, control theory, and systems thinking meet modern neural networks.</p>
+<h2>What I am working on</h2>
+<p>The <a href="../../research/index.html">Research</a> tab tracks five active lines across 44 public repositories:</p>
+<table><thead><tr><th>Line</th><th>Core question</th><th>Representative work</th></tr></thead><tbody><tr><td><strong>Hardware-aware architectures</strong></td><td>Can we replace dense $O(L \cdot D^2)$ blocks with cache-resident or spectral $O(N)$ structures?</td><td><code>cortical-microcolumns</code>, <code>dirichlet-regularization</code>, <code>delta-phase</code></td></tr><tr><td><strong>Black-box optimisation &amp; PEFT</strong></td><td>How far can zeroth-order and low-memory methods go without backprop?</td><td><code>cameo-zo</code>, <code>dge-optimizer</code>, <code>smo-optimizer</code>, <code>spec-rama</code></td></tr><tr><td><strong>Agent control</strong></td><td>How do we keep long-horizon LLM agents auditable and bounded without fine-tuning?</td><td><code>soma</code>, <code>soma-lite</code>, <code>sentient-npc-architecture</code></td></tr><tr><td><strong>Interpretability &amp; alignment</strong></td><td>Can self-referential functional valence ($V_{1p}$) be tested with causal steering and ablation?</td><td><code>consciousness-valence-experiments</code>, <code>empathy-alignment</code></td></tr><tr><td><strong>Classical search &amp; exact ground truth</strong></td><td>What do exact domains (chess tablebases, TSP, adaptive sorting) reveal about representations?</td><td><code>neural-tablebases</code>, <code>chess-movegen-js</code>, <code>segment-sort</code></td></tr></tbody></table>
+<h2>The ground rules for this notebook</h2>
+<blockquote><p>Every experiment published here should state its refutation condition before the first run, report multi-seed statistics ($\ge 5$ seeds, no victory declared below $2 \cdot \text{SE}$), and link directly to the code and logs.</p></blockquote>
+<p>When an idea fails — like our 2D wavelet non-autoregressive synthesis hypothesis in <code>spec-wave</code>, which hit an entropic floor around ~337 PPL — the audit stays public rather than disappearing into a drawer.</p>
+<p>In upcoming posts I will start unpacking individual projects in detail: the C11 AVX2 micro-kernel behind <code>cortical-microcolumns</code>, why structured low-rank subspaces stop zeroth-order variance collapse in <code>cameo-zo</code>, how somatic context pressure governs 100+ turn runs in <code>soma</code>, and causal steering results on open-weights models.</p>
+<p>If any of this overlaps with what your team is working on, feel free to <a href="mailto:marioraulcarbonell@gmail.com">reach out</a>.</p>
+  </div>
+
+  <nav class="post-nav" aria-label="Post navigation">
+    <span></span>
+    <span></span>
+  </nav>
+</article>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <span>© 2026 Mario Raúl Carbonell Martínez · Static, zero trackers</span>
+    <div class="footer-links">
+      <a href="../../feed.xml">RSS</a>
+      <a href="https://github.com/mcarbonell" target="_blank" rel="noopener">GitHub</a>
+      <a href="mailto:marioraulcarbonell@gmail.com">Email</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
