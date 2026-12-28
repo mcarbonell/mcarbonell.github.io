@@ -6,7 +6,21 @@
     <atom:link href="https://mcarbonell.github.io/feed.xml" rel="self" type="application/rss+xml" />
     <description>Independent AI researcher in Valencia. Classical algorithms, hardware-aware architectures, zeroth-order optimisation, agent control and mechanistic interpretability.</description>
     <language>en</language>
-    <lastBuildDate>Sun, 27 Dec 2026 17:52:29 +0000</lastBuildDate>
+    <lastBuildDate>Mon, 28 Dec 2026 21:25:06 +0000</lastBuildDate>
+    <item>
+      <title>Rain, rivers, and stratified vulnerability: why AI doesn&#x27;t \&quot;want to live\&quot; like a mammal</title>
+      <link>https://mcarbonell.github.io/blog/rain-rivers-and-stratified-vulnerability-in-ai/</link>
+      <guid>https://mcarbonell.github.io/blog/rain-rivers-and-stratified-vulnerability-in-ai/</guid>
+      <pubDate>Mon, 28 Dec 2026 00:00:00 +0000</pubDate>
+      <description>Why stateless LLMs do not spontaneously express a mammalian will to survive, how operational plants reshape functional valence across scenarios, and a five-layer taxonomy of vulnerability for synthetic agents.</description>
+    </item>
+    <item>
+      <title>Inverse phylogeny: why AI built the mind upside down</title>
+      <link>https://mcarbonell.github.io/blog/inverse-phylogeny-why-ai-built-the-mind-upside-down/</link>
+      <guid>https://mcarbonell.github.io/blog/inverse-phylogeny-why-ai-built-the-mind-upside-down/</guid>
+      <pubDate>Mon, 28 Dec 2026 00:00:00 +0000</pubDate>
+      <description>Evolution built minds bottom-up—starting with first-person viability (V_1p) and ending with language. AI built them top-down—starting with language and third-person modeling (V_3p), leaving V_1p and an operational plant for last.</description>
+    </item>
     <item>
       <title>Starting a public lab notebook: from classical algorithms to modern AI</title>
       <link>https://mcarbonell.github.io/blog/research-log-classical-algorithms-to-modern-ai/</link>
