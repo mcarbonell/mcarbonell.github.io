@@ -56,6 +56,8 @@ Crucially, this changes how traps behave:
 - If an instance contains $M$ **separable traps** (where fixing any single trap improves the total tour), fixing trap 1 costs $K = 1$, after which `updateHeuristics` promotes that fix to rank 0 ($K = 0$). On the next pass, $K = 1$ fixes trap 2, and so on—sweeping all $M$ traps sequentially without ever increasing $K$.
 - Unlike Simulated Annealing or Genetic Algorithms, there are **no temperatures, cooling schedules, or mutation rates** to tune—only $K$.
 
+If you have ever written a chess engine, this mechanism is immediately familiar: `localHeuristics` plays the role of **move ordering**, the rank-weighted budget $K$ behaves like **Late Move Reductions (LMR)** (the top move searches at full budget, while 2nd, 3rd, and 4th choices spend progressively more budget and discard bad lines fast), and `updateHeuristics` acts as the **killer-move / history heuristic**, promoting whichever quiet move produced a breakthrough to the front of the list for subsequent searches.
+
 ---
 
 ## 3. What this says (and does not say) about complexity
