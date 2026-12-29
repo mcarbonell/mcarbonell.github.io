@@ -21,7 +21,7 @@ When I moved into independent AI research, those same habits naturally pushed me
 
 ## What I am working on
 
-The [Research](../../research/index.html) tab tracks five active lines across 44 public repositories:
+The [Research](../../research/) tab tracks five active lines across 44 public repositories:
 
 | Line | Core question | Representative work |
 | --- | --- | --- |
