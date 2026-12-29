@@ -21,15 +21,15 @@
 <body>
 <header class="site-header">
   <div class="header-inner">
-    <a class="brand" href="../../index.html">
+    <a class="brand" href="../../">
       <span class="brand-dot" aria-hidden="true"></span>
       <span class="brand-name">mcarbonell.lab</span>
       <span class="brand-sub">// independent AI research</span>
     </a>
     <nav class="nav-tabs" aria-label="Primary">
-        <a class="nav-tab active" href="../../index.html">01/blog</a>
-        <a class="nav-tab" href="../../research/index.html">02/research</a>
-        <a class="nav-tab" href="../../about/index.html">03/about</a>
+        <a class="nav-tab active" href="../../">01/blog</a>
+        <a class="nav-tab" href="../../research/">02/research</a>
+        <a class="nav-tab" href="../../about/">03/about</a>
       <span class="nav-sep" aria-hidden="true"></span>
       <a class="nav-tab" href="https://github.com/mcarbonell" target="_blank" rel="noopener">github ↗</a>
       <a class="nav-tab" href="../../feed.xml">rss</a>
@@ -39,7 +39,7 @@
 </header>
 
 <main class="container">
-<a class="back-link" href="../../index.html">← back to 01/blog</a>
+<a class="back-link" href="../../">← back to 01/blog</a>
 
 <article>
   <header class="article-header">
@@ -99,16 +99,16 @@
 <p>On <strong>0/1 Knapsack</strong> (adapting the same <code>KDeviationOptimizer</code> base class to a global value/weight ratio heuristic), deterministic multi-start (<code>K = 0</code>, trying each item as seed) already hits <strong>exact optimal</strong> on Pisinger&#x27;s hard <strong>Strongly Correlated</strong> instances (<code>knapPI_3_100_1000_1</code>, <code>knapPI_3_200_1000_1</code>).</p>
 <hr>
 <h2>5. Bonus: Ripple Insertion for dynamic TSP in $O(N \log N)$</h2>
-<p>The same repository includes a second algorithm built for <strong>dynamic TSP</strong> (inserting new stops into a live route): <strong>Ripple Insertion</strong>.</p>
+<p>Alongside <code>k-Alternatives</code>, I developed a dedicated second algorithm built for <strong>dynamic TSP</strong> (inserting new stops into a live route): <strong><a href="https://github.com/mcarbonell/ripple-insertion" target="_blank" rel="noopener">Ripple Insertion</a></strong> (also included in the <code>k-alternatives-meta-algorithm</code> benchmark suite).</p>
 <ol><li>Insert the new point using <strong>KD-Tree–accelerated Cheapest Insertion</strong> ($O(\log N)$ neighbor lookup).</li><li>Propagate a bounded <strong>&quot;ripple&quot; of local re-optimization</strong> outward from the insertion site, like an elastic band settling into equilibrium, using the KD-Tree to restrict candidate checks.</li></ol>
 <p>Even though it processes cities incrementally rather than optimizing statically, Ripple Insertion achieves a <strong>~4% average gap</strong> across TSPLIB benchmarks in $O(N \log N)$ time:</p>
 <table><thead><tr><th>Instance</th><th>$N$</th><th>Optimal</th><th>Ripple Insertion</th><th>Gap</th></tr></thead><tbody><tr><td><code>eil51</code></td><td>51</td><td>426</td><td>445</td><td>4.4%</td></tr><tr><td><code>berlin52</code></td><td>52</td><td>7,542</td><td>7,783</td><td>3.2%</td></tr><tr><td><code>st70</code></td><td>70</td><td>675</td><td>701</td><td>3.8%</td></tr><tr><td><code>kroA100</code></td><td>100</td><td>21,282</td><td>21,393</td><td><strong>0.5%</strong></td></tr><tr><td><code>eil101</code></td><td>101</td><td>629</td><td>660</td><td>4.9%</td></tr><tr><td><code>ch130</code></td><td>130</td><td>6,110</td><td>6,369</td><td>4.2%</td></tr><tr><td><code>ch150</code></td><td>150</td><td>6,528</td><td>6,693</td><td>2.5%</td></tr></tbody></table>
 <hr>
-<p>Code, TSPLIB benchmarks, Pisinger Knapsack tests, and interactive browser visualizers (<code>index-legacy.html</code>, <code>ripple-insertion-animated.html</code>) are all open source at <a href="https://github.com/mcarbonell/k-alternatives-meta-algorithm" target="_blank" rel="noopener">github.com/mcarbonell/k-alternatives-meta-algorithm</a>.</p>
+<p>Code, TSPLIB benchmarks, Pisinger Knapsack tests, and interactive browser visualizers are all open source at <a href="https://github.com/mcarbonell/k-alternatives-meta-algorithm" target="_blank" rel="noopener">github.com/mcarbonell/k-alternatives-meta-algorithm</a> and <a href="https://github.com/mcarbonell/ripple-insertion" target="_blank" rel="noopener">github.com/mcarbonell/ripple-insertion</a>.</p>
   </div>
 
   <nav class="post-nav" aria-label="Post navigation">
-    <a href="../language-as-the-serialization-bus-of-consciousness/index.html">← A simulated calculator still calculates: language as a serialization bus of consciousness</a>
+    <a href="../language-as-the-serialization-bus-of-consciousness/">← A simulated calculator still calculates: language as a serialization bus of consciousness</a>
     <span></span>
   </nav>
 </article>

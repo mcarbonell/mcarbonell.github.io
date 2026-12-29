@@ -84,7 +84,7 @@ On **0/1 Knapsack** (adapting the same `KDeviationOptimizer` base class to a glo
 
 ## 5. Bonus: Ripple Insertion for dynamic TSP in $O(N \log N)$
 
-The same repository includes a second algorithm built for **dynamic TSP** (inserting new stops into a live route): **Ripple Insertion**.
+Alongside `k-Alternatives`, I developed a dedicated second algorithm built for **dynamic TSP** (inserting new stops into a live route): **[Ripple Insertion](https://github.com/mcarbonell/ripple-insertion)** (also included in the `k-alternatives-meta-algorithm` benchmark suite).
 
 1. Insert the new point using **KD-Tree–accelerated Cheapest Insertion** ($O(\log N)$ neighbor lookup).
 2. Propagate a bounded **"ripple" of local re-optimization** outward from the insertion site, like an elastic band settling into equilibrium, using the KD-Tree to restrict candidate checks.
@@ -103,4 +103,4 @@ Even though it processes cities incrementally rather than optimizing statically,
 
 ---
 
-Code, TSPLIB benchmarks, Pisinger Knapsack tests, and interactive browser visualizers (`index-legacy.html`, `ripple-insertion-animated.html`) are all open source at [github.com/mcarbonell/k-alternatives-meta-algorithm](https://github.com/mcarbonell/k-alternatives-meta-algorithm).
+Code, TSPLIB benchmarks, Pisinger Knapsack tests, and interactive browser visualizers are all open source at [github.com/mcarbonell/k-alternatives-meta-algorithm](https://github.com/mcarbonell/k-alternatives-meta-algorithm) and [github.com/mcarbonell/ripple-insertion](https://github.com/mcarbonell/ripple-insertion).

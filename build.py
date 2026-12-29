@@ -297,9 +297,9 @@ def page_shell(
     extra_head: str = "",
 ) -> str:
     tabs = [
-        ("blog", "01/blog", f"{prefix}index.html" if prefix else "./"),
-        ("research", "02/research", f"{prefix}research/index.html"),
-        ("about", "03/about", f"{prefix}about/index.html"),
+        ("blog", "01/blog", prefix if prefix else "./"),
+        ("research", "02/research", f"{prefix}research/"),
+        ("about", "03/about", f"{prefix}about/"),
     ]
     nav_html = "\n        ".join(
         f'<a class="nav-tab{" active" if tid == active_tab else ""}" href="{href}">{label}</a>'
@@ -325,7 +325,7 @@ def page_shell(
 <body>
 <header class="site-header">
   <div class="header-inner">
-    <a class="brand" href="{prefix}index.html">
+    <a class="brand" href="{prefix if prefix else './'}">
       <span class="brand-dot" aria-hidden="true"></span>
       <span class="brand-name">{SITE_TITLE}</span>
       <span class="brand-sub">// independent AI research</span>
@@ -382,7 +382,7 @@ def build_blog_index(posts: list[dict], research_data: dict) -> str:
     <div class="post-date">{html.escape(p["date"])}</div>
     <div class="post-tag">[{html.escape(primary_tag)}]</div>
     <div class="post-body">
-      <h2><a href="blog/{html.escape(p["slug"])}/index.html">{html.escape(p["title"])}</a></h2>
+      <h2><a href="blog/{html.escape(p["slug"])}/">{html.escape(p["title"])}</a></h2>
       <p class="post-summary">{html.escape(p["summary"])}</p>
       <div class="post-meta-line">{p["read_min"]} min read · {", ".join(html.escape(t) for t in p["tags"])}</div>
     </div>
@@ -421,17 +421,17 @@ def build_blog_index(posts: list[dict], research_data: dict) -> str:
 def build_post_page(post: dict, prev_post: dict | None, next_post: dict | None) -> str:
     tags_str = " · ".join(f"[{html.escape(t.lower())}]" for t in post["tags"])
     prev_html = (
-        f'<a href="../{html.escape(prev_post["slug"])}/index.html">← {html.escape(prev_post["title"])}</a>'
+        f'<a href="../{html.escape(prev_post["slug"])}/">← {html.escape(prev_post["title"])}</a>'
         if prev_post
         else "<span></span>"
     )
     next_html = (
-        f'<a href="../{html.escape(next_post["slug"])}/index.html">{html.escape(next_post["title"])} →</a>'
+        f'<a href="../{html.escape(next_post["slug"])}/">{html.escape(next_post["title"])} →</a>'
         if next_post
         else "<span></span>"
     )
 
-    body = f"""<a class="back-link" href="../../index.html">← back to 01/blog</a>
+    body = f"""<a class="back-link" href="../../">← back to 01/blog</a>
 
 <article>
   <header class="article-header">
