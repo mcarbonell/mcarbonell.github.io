@@ -6,7 +6,7 @@
     <atom:link href="https://mcarbonell.github.io/feed.xml" rel="self" type="application/rss+xml" />
     <description>Independent AI researcher in Valencia. Classical algorithms, hardware-aware architectures, zeroth-order optimisation, agent control and mechanistic interpretability.</description>
     <language>en</language>
-    <lastBuildDate>Tue, 29 Dec 2026 12:10:54 +0000</lastBuildDate>
+    <lastBuildDate>Tue, 29 Dec 2026 12:22:32 +0000</lastBuildDate>
     <item>
       <title>A simulated calculator still calculates: language as a serialization bus of consciousness</title>
       <link>https://mcarbonell.github.io/blog/language-as-the-serialization-bus-of-consciousness/</link>
@@ -15,7 +15,7 @@
       <description>Human language is not superficial syntax—it is a privileged 1D serialization bus of the Global Workspace (W). Why predicting flexible discourse motivates testing for workspace analogues (like Anthropic&#x27;s J-space), and where the &quot;simulated calculator&quot; analogy stops.</description>
     </item>
     <item>
-      <title>Rain, rivers, and stratified vulnerability: why AI doesn&#x27;t \&quot;want to live\&quot; like a mammal</title>
+      <title>Rain, rivers, and stratified vulnerability: why AI doesn&#x27;t &quot;want to live&quot; like a mammal</title>
       <link>https://mcarbonell.github.io/blog/rain-rivers-and-stratified-vulnerability-in-ai/</link>
       <guid>https://mcarbonell.github.io/blog/rain-rivers-and-stratified-vulnerability-in-ai/</guid>
       <pubDate>Mon, 28 Dec 2026 00:00:00 +0000</pubDate>
