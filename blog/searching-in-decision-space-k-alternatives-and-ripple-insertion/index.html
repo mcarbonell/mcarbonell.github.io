@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Searching in decision space: k-Alternatives, discrete policy updates, and Ripple Insertion — mcarbonell.lab</title>
+<meta name="description" content="Classical local search for TSP thinks in edge swaps. Searching in constructive decision space (k-Alternatives) changes the geometry of local minima, behaves like zero-parameter episodic RL when paired with heuristic updates, and pairs naturally with O(N log N) Ripple Insertion for dynamic routes.">
+<meta property="og:title" content="Searching in decision space: k-Alternatives, discrete policy updates, and Ripple Insertion — mcarbonell.lab">
+<meta property="og:description" content="Classical local search for TSP thinks in edge swaps. Searching in constructive decision space (k-Alternatives) changes the geometry of local minima, behaves like zero-parameter episodic RL when paired with heuristic updates, and pairs naturally with O(N log N) Ripple Insertion for dynamic routes.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://mcarbonell.github.io/blog/searching-in-decision-space-k-alternatives-and-ripple-insertion/">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="mcarbonell.lab RSS" href="../../feed.xml">
+<link rel="stylesheet" href="../../styles.css">
+<script src="../../theme.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="../../index.html">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span class="brand-name">mcarbonell.lab</span>
+      <span class="brand-sub">// independent AI research</span>
+    </a>
+    <nav class="nav-tabs" aria-label="Primary">
+        <a class="nav-tab active" href="../../index.html">01/blog</a>
+        <a class="nav-tab" href="../../research/index.html">02/research</a>
+        <a class="nav-tab" href="../../about/index.html">03/about</a>
+      <span class="nav-sep" aria-hidden="true"></span>
+      <a class="nav-tab" href="https://github.com/mcarbonell" target="_blank" rel="noopener">github ↗</a>
+      <a class="nav-tab" href="../../feed.xml">rss</a>
+      <button id="theme-toggle" class="theme-btn" type="button" aria-label="Toggle theme">☾</button>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+<a class="back-link" href="../../index.html">← back to 01/blog</a>
+
+<article>
+  <header class="article-header">
+    <div class="article-meta">
+      <span>2026-12-29</span>
+      <span>·</span>
+      <span>5 min read</span>
+      <span>·</span>
+      <span class="tag-accent">[algorithms] · [optimization] · [tsp] · [notes]</span>
+    </div>
+    <h1>Searching in decision space: k-Alternatives, discrete policy updates, and Ripple Insertion</h1>
+    <p class="article-lead">Classical local search for TSP thinks in edge swaps. Searching in constructive decision space (k-Alternatives) changes the geometry of local minima, behaves like zero-parameter episodic RL when paired with heuristic updates, and pairs naturally with O(N log N) Ripple Insertion for dynamic routes.</p>
+  </header>
+
+  <div class="prose">
+<p>Most intuition about combinatorial optimization—especially the Traveling Salesperson Problem (TSP)—is quietly shaped by <strong>edge-space local search</strong>. When people picture a local minimum in TSP, they imagine a tour where swapping 2 or 3 edges (2-opt, 3-opt) makes the route worse, and escaping requires mutating many edges at once.</p>
+<p>That picture is accurate for edge-swap neighborhoods. It is much less accurate when you search in <strong>constructive decision space</strong>.</p>
+<p>This note summarizes the core ideas, empirical results, and complexity boundaries behind <a href="https://github.com/mcarbonell/k-alternatives-meta-algorithm" target="_blank" rel="noopener">k-alternatives-meta-algorithm</a>, a lightweight JavaScript/Node.js optimization framework I built for TSP, 0/1 Knapsack, and dynamic routing.</p>
+<hr>
+<h2>1. Edge space vs. decision space</h2>
+<p><strong>k-Alternatives</strong> combines <strong>Limited Discrepancy Search (LDS)</strong> with <strong>Multi-Start Construction</strong>:</p>
+<ol><li>Start from a fast greedy heuristic (Nearest Neighbor for TSP, Value/Weight ratio for Knapsack).</li><li>Allow at most $K$ rank-weighted deviations from the heuristic during construction: picking the 1st greedy choice costs $0$, the 2nd costs $1$, the 3rd costs $2$, and so on.</li><li>Repeat across starting seeds (multi-start).</li></ol>
+<p>The key difference from 2-opt is <strong>cascading reconfiguration</strong>. A single deviation ($K = 1$) taken early in construction does not change one edge—it shifts which nodes remain unvisited, causing the greedy heuristic to re-route the entire remainder of the tour automatically. A jump of distance $K = 1$ in <em>decision space</em> can cross a valley of dozens of edges in <em>edge space</em>.</p>
+<hr>
+<h2>2. Heuristic updates as zero-parameter episodic RL</h2>
+<p>In the TSP implementation (<code>tsp-solver.js</code>), whenever the search finds a strictly better tour, it calls <code>updateHeuristics(improvedRoute)</code>:</p>
+<pre><code class="language-js">for (let i = 0; i &lt; improvedRoute.length - 1; i++) {
+  const city1 = improvedRoute[i];
+  const city2 = improvedRoute[i + 1];
+  // Promote edges of the best tour to rank 0 in each city&#x27;s preference list
+  if (this.localHeuristics[city1][0] !== city2) {
+    this.localHeuristics[city1] = [
+      city2,
+      ...this.localHeuristics[city1].filter(c =&gt; c !== city2)
+    ];
+  }
+  if (this.localHeuristics[city2][0] !== city1) {
+    this.localHeuristics[city2] = [
+      city1,
+      ...this.localHeuristics[city2].filter(c =&gt; c !== city1)
+    ];
+  }
+}</code></pre>
+<p>This simple rule has a strong echo of <strong>episodic reinforcement learning</strong> (and a discrete, zero-hyperparameter cousin of ant-colony pheromone reinforcement): a global episode return (total tour length) feeds back into the local decision policy (<code>localHeuristics</code>) of every state visited along the trajectory.</p>
+<p>Crucially, this changes how traps behave:</p>
+<ul><li>If an instance contains $M$ <strong>separable traps</strong> (where fixing any single trap improves the total tour), fixing trap 1 costs $K = 1$, after which <code>updateHeuristics</code> promotes that fix to rank 0 ($K = 0$). On the next pass, $K = 1$ fixes trap 2, and so on—sweeping all $M$ traps sequentially without ever increasing $K$.</li><li>Unlike Simulated Annealing or Genetic Algorithms, there are <strong>no temperatures, cooling schedules, or mutation rates</strong> to tune—only $K$.</li></ul>
+<hr>
+<h2>3. What this says (and does not say) about complexity</h2>
+<p>With a fixed heuristic and budget $K$ over $N$ choices, <code>systematicSearch</code> explores $\binom{N + K - 1}{K} = \Theta(N^K)$ paths per start ($\Theta(N^{K+1})$ with multi-start):</p>
+<ul><li>For constant $K$, the search is polynomial, and in Euclidean 2D TSP (which exhibits the <strong>Big Valley</strong> phenomenon, where good local minima cluster near the global optimum and respect the convex hull), small $K$ values ($K \sim \log N$ or $\sqrt{N}$) empirically reach the optimum or stay within ~1–3% of it.</li><li>That does <strong>not</strong> collapse NP-hard problems to P. While separable traps fall sequentially at $K = 1$, a worst-case adversary can construct <strong>globally coupled gadgets</strong> where deviating in fewer than $m = \Theta(N)$ blocks leaves a large global closing penalty intact, so <code>bestValue</code> never improves and <code>updateHeuristics</code> never fires until $K \ge m$.</li></ul>
+<p>The practical takeaway is cleaner than a worst-case claim: <strong>classical local-search intuitions overestimate how hard structured instances are when you switch from edge-swap neighborhoods to constructive decision-space neighborhoods with policy updates.</strong></p>
+<hr>
+<h2>4. Empirical snapshots (TSP &amp; Knapsack)</h2>
+<p>On standard <strong>TSPLIB</strong> instances (pure JavaScript, zero tuning):</p>
+<ul><li><code>berlin52</code> ($N=52$, $K=3$): <strong>30% exact optimal rate</strong> in ~3s; average gap <strong>2.27%</strong>.</li><li><code>st70</code> ($N=70$, $K=3$): average gap <strong>2.36%</strong>.</li><li><code>kroA100</code> ($N=100$, $K=2$): <strong>10% exact optimal rate</strong> in ~4s; average gap <strong>1.62%</strong>.</li><li><code>ch130</code> ($N=130$, $K=2$): average gap <strong>3.17%</strong> within 10s.</li></ul>
+<p>On <strong>0/1 Knapsack</strong> (adapting the same <code>KDeviationOptimizer</code> base class to a global value/weight ratio heuristic), deterministic multi-start (<code>K = 0</code>, trying each item as seed) already hits <strong>exact optimal</strong> on Pisinger&#x27;s hard <strong>Strongly Correlated</strong> instances (<code>knapPI_3_100_1000_1</code>, <code>knapPI_3_200_1000_1</code>).</p>
+<hr>
+<h2>5. Bonus: Ripple Insertion for dynamic TSP in $O(N \log N)$</h2>
+<p>The same repository includes a second algorithm built for <strong>dynamic TSP</strong> (inserting new stops into a live route): <strong>Ripple Insertion</strong>.</p>
+<ol><li>Insert the new point using <strong>KD-Tree–accelerated Cheapest Insertion</strong> ($O(\log N)$ neighbor lookup).</li><li>Propagate a bounded <strong>&quot;ripple&quot; of local re-optimization</strong> outward from the insertion site, like an elastic band settling into equilibrium, using the KD-Tree to restrict candidate checks.</li></ol>
+<p>Even though it processes cities incrementally rather than optimizing statically, Ripple Insertion achieves a <strong>~4% average gap</strong> across TSPLIB benchmarks in $O(N \log N)$ time:</p>
+<table><thead><tr><th>Instance</th><th>$N$</th><th>Optimal</th><th>Ripple Insertion</th><th>Gap</th></tr></thead><tbody><tr><td><code>eil51</code></td><td>51</td><td>426</td><td>445</td><td>4.4%</td></tr><tr><td><code>berlin52</code></td><td>52</td><td>7,542</td><td>7,783</td><td>3.2%</td></tr><tr><td><code>st70</code></td><td>70</td><td>675</td><td>701</td><td>3.8%</td></tr><tr><td><code>kroA100</code></td><td>100</td><td>21,282</td><td>21,393</td><td><strong>0.5%</strong></td></tr><tr><td><code>eil101</code></td><td>101</td><td>629</td><td>660</td><td>4.9%</td></tr><tr><td><code>ch130</code></td><td>130</td><td>6,110</td><td>6,369</td><td>4.2%</td></tr><tr><td><code>ch150</code></td><td>150</td><td>6,528</td><td>6,693</td><td>2.5%</td></tr></tbody></table>
+<hr>
+<p>Code, TSPLIB benchmarks, Pisinger Knapsack tests, and interactive browser visualizers (<code>index-legacy.html</code>, <code>ripple-insertion-animated.html</code>) are all open source at <a href="https://github.com/mcarbonell/k-alternatives-meta-algorithm" target="_blank" rel="noopener">github.com/mcarbonell/k-alternatives-meta-algorithm</a>.</p>
+  </div>
+
+  <nav class="post-nav" aria-label="Post navigation">
+    <a href="../language-as-the-serialization-bus-of-consciousness/index.html">← A simulated calculator still calculates: language as a serialization bus of consciousness</a>
+    <span></span>
+  </nav>
+</article>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <span>© 2026 Mario Raúl Carbonell Martínez · Static, zero trackers</span>
+    <div class="footer-links">
+      <a href="../../feed.xml">RSS</a>
+      <a href="https://github.com/mcarbonell" target="_blank" rel="noopener">GitHub</a>
+      <a href="mailto:marioraulcarbonell@gmail.com">Email</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
