@@ -48,8 +48,18 @@
           "name": "attention-neuron",
           "url": "https://github.com/mcarbonell/attention-neuron",
           "lang": "Python",
-          "metric": "287+ prototypes · 99.11% MQAR",
-          "desc": "Testing the thesis that learning is attention over frozen substrates: low-rank multiplicative gating, spectral orthogonal bases (DCT/Walsh), complex phase mixers and conformal geometry. Complex delta-rule MQAR: 99.11% vs 51.69% real DeltaNet."
+          "metric": "266+ experiments (v1–v395) · Incubator lab",
+          "desc": "Small-scale experimental laboratory across 23 research eras (v1–v395), including audited negative anchors and falsifications. Source incubator for delta-phase, dirichlet-regularization, phase-attention, spec-rama, smo-optimizer, and cyberpid.",
+          "extra_links": [
+            { "label": "experiment ledger", "url": "https://github.com/mcarbonell/attention-neuron/blob/main/docs/EXPERIMENTOS_RESUMEN.md" }
+          ]
+        },
+        {
+          "name": "tiny-thinker",
+          "url": "https://github.com/mcarbonell/tiny-thinker",
+          "lang": "Python",
+          "metric": "72.4M params · From-scratch LLM testbed",
+          "desc": "From-scratch experimental language model in PyTorch built to scale and stress-test efficient spectral and DeltaPhase architectures from attention-neuron on real language, paired with a 7-level TinyLogic reasoning curriculum."
         }
       ]
     },
