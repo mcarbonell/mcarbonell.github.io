@@ -6,13 +6,20 @@
     <atom:link href="https://mcarbonell.github.io/feed.xml" rel="self" type="application/rss+xml" />
     <description>Independent AI researcher in Valencia. Classical algorithms, hardware-aware architectures, zeroth-order optimisation, agent control and mechanistic interpretability.</description>
     <language>en</language>
-    <lastBuildDate>Wed, 30 Dec 2026 07:35:31 +0000</lastBuildDate>
+    <lastBuildDate>Wed, 30 Dec 2026 15:10:59 +0000</lastBuildDate>
     <item>
       <title>The Centaur Researcher: a practical workflow for AI-assisted independent research</title>
       <link>https://mcarbonell.github.io/blog/the-centaur-researcher-how-i-do-independent-ai-research/</link>
       <guid>https://mcarbonell.github.io/blog/the-centaur-researcher-how-i-do-independent-ai-research/</guid>
       <pubDate>Wed, 30 Dec 2026 00:00:00 +0000</pubDate>
       <description>How a single independent researcher can run a disciplined research loop with frontier AI models—combining human taste and cross-domain framing with agent execution, cross-model adversarial review, and falsification-first lab notebooks.</description>
+    </item>
+    <item>
+      <title>Executable peer review: building a scientific circuit at AI speed</title>
+      <link>https://mcarbonell.github.io/blog/executable-peer-review-science-at-ai-speed/</link>
+      <guid>https://mcarbonell.github.io/blog/executable-peer-review-science-at-ai-speed/</guid>
+      <pubDate>Wed, 30 Dec 2026 00:00:00 +0000</pubDate>
+      <description>Traditional peer review was designed for human publication speed and suffers from gatekeeping, paywalls, and institutional insularity. As AI-assisted research accelerates, we need an open scientific circuit—not an AI-slop echo chamber, but executable review, cross-family adversarial audits, and living epistemic status tags.</description>
     </item>
     <item>
       <title>Searching in decision space: k-Alternatives, discrete policy updates, and Ripple Insertion</title>
