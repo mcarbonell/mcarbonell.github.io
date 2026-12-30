@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Centaur Researcher: a practical workflow for AI-assisted independent research — mcarbonell.lab</title>
+<meta name="description" content="How a single independent researcher can run a disciplined research loop with frontier AI models—combining human taste and cross-domain framing with agent execution, cross-model adversarial review, and falsification-first lab notebooks.">
+<meta property="og:title" content="The Centaur Researcher: a practical workflow for AI-assisted independent research — mcarbonell.lab">
+<meta property="og:description" content="How a single independent researcher can run a disciplined research loop with frontier AI models—combining human taste and cross-domain framing with agent execution, cross-model adversarial review, and falsification-first lab notebooks.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://mcarbonell.github.io/blog/the-centaur-researcher-how-i-do-independent-ai-research/">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="mcarbonell.lab RSS" href="../../feed.xml">
+<link rel="stylesheet" href="../../styles.css">
+<script src="../../theme.js"></script>
+
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="../../">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span class="brand-name">mcarbonell.lab</span>
+      <span class="brand-sub">// independent AI research</span>
+    </a>
+    <nav class="nav-tabs" aria-label="Primary">
+        <a class="nav-tab active" href="../../">01/blog</a>
+        <a class="nav-tab" href="../../research/">02/research</a>
+        <a class="nav-tab" href="../../about/">03/about</a>
+      <span class="nav-sep" aria-hidden="true"></span>
+      <a class="nav-tab" href="https://github.com/mcarbonell" target="_blank" rel="noopener">github ↗</a>
+      <a class="nav-tab" href="../../feed.xml">rss</a>
+      <button id="theme-toggle" class="theme-btn" type="button" aria-label="Toggle theme">☾</button>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+<a class="back-link" href="../../">← back to 01/blog</a>
+
+<article>
+  <header class="article-header">
+    <div class="article-meta">
+      <span>2026-12-30</span>
+      <span>·</span>
+      <span>5 min read</span>
+      <span>·</span>
+      <span class="tag-accent">[methodology] · [research] · [agents] · [notes]</span>
+    </div>
+    <h1>The Centaur Researcher: a practical workflow for AI-assisted independent research</h1>
+    <p class="article-lead">How a single independent researcher can run a disciplined research loop with frontier AI models—combining human taste and cross-domain framing with agent execution, cross-model adversarial review, and falsification-first lab notebooks.</p>
+  </header>
+
+  <div class="prose">
+<p>In the late 1990s, after Deep Blue defeated Garry Kasparov, chess briefly entered the era of <strong>Advanced Chess</strong>—also called <strong>Centaur Chess</strong>—where teams of one human plus one engine routinely beat both standalone grandmasters and standalone engines. The human brought strategic intuition, horizon judgment, and taste; the engine brought tactical depth, speed, and freedom from oversight.</p>
+<p>Something structurally similar is happening right now in independent AI and computer science research.</p>
+<p>A year ago, I had never trained a neural network. Coming from three decades of classical algorithms, chess engines, and systems engineering, I started doing independent AI research full-time in 2026. Since then, working solo with AI agents as sparring partners and research engineers, I have been able to design, implement, and test architectures across memory systems (SOMA), weight topography (<code>dirichlet-regularization</code>, <code>spec-rama</code>), L1-cache-resident microcolumns, and mechanistic interpretability.</p>
+<p>None of that works if you simply &quot;ask an LLM to invent a theory.&quot; Left unchecked, LLMs are world-class sycophants that will happily help you build a 40-page cathedral on top of a bug. What makes the <strong>Centaur Researcher</strong> workflow work is a strict division of labor—and a set of guardrails designed specifically to resist self-deception.</p>
+<hr>
+<h2>1. The division of labor: breadth and taste vs. depth and speed</h2>
+<p>As AI models absorb more vertical execution—implementing kernels, running hyperparameter sweeps, parsing papers, checking formal details—the human bottleneck shifts toward three things models still do poorly on their own:</p>
+<ol><li><strong>Cross-domain framing:</strong> connecting fields that rarely talk to each other (for example, bringing chess-engine move ordering and Late Move Reductions into combinatorial optimization, or neuroscience&#x27;s <em>efference copy</em> into LLM input multiplexing).</li><li><strong>Taste:</strong> deciding <em>which</em> question is actually worth spending a week on, and recognizing when an idea is genuinely sharp versus merely fluent.</li><li><strong>Skeptical auditing:</strong> spotting when a benchmark evaluator is too lenient, when a baseline is a strawman, or when an agent is rationalizing a broken result.</li></ol>
+<p>In short: the human acts as the Principal Investigator (PI) setting direction and verification standards; the AI acts as a tireless research engineer and literature analyst.</p>
+<hr>
+<h2>2. The six-step Centaur loop</h2>
+<h3>Step 1: Capture raw seeds immediately</h3>
+<p>Good ideas rarely arrive fully formed. They show up while reading a paper, debugging a failure, or walking the dog. I dump raw intuitions into short, structured <strong>seed proposals</strong> (<code>proposals/</code>)—one page, explicit hypothesis, expected failure mode—before they evaporate in chat history.</p>
+<h3>Step 2: Adversarial brainstorming and live prior-art checks</h3>
+<p>Before writing code, I use an AI agent as a sparring partner to stress-test the seed:</p>
+<ul><li><em>What is the closest existing work from 2024–2026?</em></li><li><em>What is the simplest counterexample that breaks this?</em></li><li><em>Is there a trivial baseline that already achieves 90% of this with 10% of the complexity?</em></li></ul>
+<p>This step kills weak ideas in twenty minutes instead of two weeks, and sharpens the surviving ones into concrete, testable designs.</p>
+<h3>Step 3: Pre-register falsification criteria</h3>
+<p>Before running the first experiment, I write down <strong>what will kill the hypothesis</strong>:</p>
+<ul><li>Exact deterministic oracles (compilers, unit tests, Perft counts, held-out perplexity/accuracy)—avoiding LLM judges whenever possible.</li><li>Multi-seed discipline (at least 5 seeds with standard errors; no claim below 2·SE).</li><li>An alternative-cause checklist: weak baselines, data leakage, tokenization artifacts, or evaluation bugs.</li></ul>
+<h3>Step 4: Agent-executed experiments, human-audited harnesses</h3>
+<p>Coding agents excel at implementing experimental harnesses, running ablations, and generating plots. The critical rule is <strong>never let the agent grade its own homework blindly</strong>. Agents can—and do—introduce subtle evaluation shortcuts, optimistic fallbacks, or plausible-sounding rationalizations. Every evaluation script and baseline gets audited manually.</p>
+<h3>Step 5: Cross-model adversarial review</h3>
+<p>Never rely on the same model family that helped you draft an idea to judge whether it is good. Before publishing a technical post, spec, or paper draft, I run <strong>cross-model adversarial reviews</strong>:</p>
+<ul><li>If a draft was developed with <strong>Gemini</strong>, I hand it to <strong>Claude</strong> or <strong>GPT</strong> with an explicit prompt to act as a hostile reviewer looking for circular definitions, overclaims, missing controls, and unverified citations.</li><li>Then I bring those critiques back, separate genuine structural flaws from nitpicks, and fix the real holes.</li></ul>
+<p>Different model families have different blind spots and priors. Putting them in adversarial tension is one of the cheapest, highest-leverage quality filters available to an independent researcher.</p>
+<h3>Step 6: Living lab notebooks and published negative results</h3>
+<p>Chat threads are terrible long-term memory. Every session ends by distilling outcomes into persistent Markdown artifacts:</p>
+<ul><li><strong>Design specs and proposals</strong> for future tracks.</li><li><strong><code>findings</code> logs</strong> recording exact numbers, commit hashes, and what failed.</li><li><strong>Published negative results:</strong> when an audit kills a hypothesis (as happened with <em>SpecWave</em>), documenting <em>why</em> it failed is just as valuable as a positive result—both for scientific honesty and to prevent future sessions (human or AI) from repeating the same mistake.</li></ul>
+<hr>
+<h2>3. The two biggest traps of Centaur research</h2>
+<p>If you try working this way, two failure modes show up almost immediately:</p>
+<ol><li><strong>The sycophancy trap:</strong> A single conversational model will mirror your enthusiasm and polish weak premises into academic-sounding prose. <strong>Antidote:</strong> deterministic empirical oracles + cross-model hostile review.</li><li><strong>The breadth-without-closure trap:</strong> AI makes it dangerously easy to open ten fascinating research fronts in a single month. Ideas become cheap; <em>airtight, benchmarked closure</em> remains expensive. <strong>Antidote:</strong> keep a private backlog for seeds, but force yourself to pick one or two flagship projects at a time and drive them all the way to strict baselines and reproducible code.</li></ol>
+<hr>
+<h2>4. Why this matters</h2>
+<p>For decades, serious experimental research required institutional headcount—grad students, postdocs, lab infrastructure—just to keep up with literature, write evaluation harnesses, and maintain documentation.</p>
+<p>The Centaur workflow does not replace deep domain expertise or eliminate the need for rigor. What it does is collapse the <strong>execution overhead</strong> so that a single independent researcher with good fundamentals, honest falsification habits, and ruthless focus can produce verified, reproducible research at the pace of a small lab.</p>
+  </div>
+
+  <nav class="post-nav" aria-label="Post navigation">
+    <a href="../searching-in-decision-space-k-alternatives-and-ripple-insertion/">← Searching in decision space: k-Alternatives, discrete policy updates, and Ripple Insertion</a>
+    <span></span>
+  </nav>
+</article>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <span>© 2026 Mario Raúl Carbonell Martínez · Static, zero trackers</span>
+    <div class="footer-links">
+      <a href="../../feed.xml">RSS</a>
+      <a href="https://github.com/mcarbonell" target="_blank" rel="noopener">GitHub</a>
+      <a href="mailto:marioraulcarbonell@gmail.com">Email</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

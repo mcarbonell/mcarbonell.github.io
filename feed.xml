@@ -6,7 +6,14 @@
     <atom:link href="https://mcarbonell.github.io/feed.xml" rel="self" type="application/rss+xml" />
     <description>Independent AI researcher in Valencia. Classical algorithms, hardware-aware architectures, zeroth-order optimisation, agent control and mechanistic interpretability.</description>
     <language>en</language>
-    <lastBuildDate>Tue, 29 Dec 2026 20:19:14 +0000</lastBuildDate>
+    <lastBuildDate>Wed, 30 Dec 2026 07:35:31 +0000</lastBuildDate>
+    <item>
+      <title>The Centaur Researcher: a practical workflow for AI-assisted independent research</title>
+      <link>https://mcarbonell.github.io/blog/the-centaur-researcher-how-i-do-independent-ai-research/</link>
+      <guid>https://mcarbonell.github.io/blog/the-centaur-researcher-how-i-do-independent-ai-research/</guid>
+      <pubDate>Wed, 30 Dec 2026 00:00:00 +0000</pubDate>
+      <description>How a single independent researcher can run a disciplined research loop with frontier AI models—combining human taste and cross-domain framing with agent execution, cross-model adversarial review, and falsification-first lab notebooks.</description>
+    </item>
     <item>
       <title>Searching in decision space: k-Alternatives, discrete policy updates, and Ripple Insertion</title>
       <link>https://mcarbonell.github.io/blog/searching-in-decision-space-k-alternatives-and-ripple-insertion/</link>
