@@ -6,13 +6,13 @@
     <atom:link href="https://mcarbonell.github.io/feed.xml" rel="self" type="application/rss+xml" />
     <description>Independent AI researcher in Valencia. Classical algorithms, hardware-aware architectures, zeroth-order optimisation, agent control and mechanistic interpretability.</description>
     <language>en</language>
-    <lastBuildDate>Thu, 31 Dec 2026 09:59:53 +0000</lastBuildDate>
+    <lastBuildDate>Thu, 31 Dec 2026 10:12:33 +0000</lastBuildDate>
     <item>
       <title>The Compact Representation Principle: representation is an algorithmic decision</title>
       <link>https://mcarbonell.github.io/blog/the-compact-representation-principle/</link>
       <guid>https://mcarbonell.github.io/blog/the-compact-representation-principle/</guid>
       <pubDate>Thu, 31 Dec 2026 00:00:00 +0000</pubDate>
-      <description>Every representation is a bet about what can be ignored. Why the largest discontinuities in computing come from re-expressing state and primitives—distinguishing implementation, algorithm, re-representation, and co-design, with an eight-axis diagnostic procedure.</description>
+      <description>Every representation is a bet about what can be ignored. Why the largest discontinuities in computing come from re-expressing state and primitives, how this interacts with Sutton&#x27;s Bitter Lesson and LLM scaling, and an eight-axis diagnostic procedure.</description>
     </item>
     <item>
       <title>The Centaur Researcher: a practical workflow for AI-assisted independent research</title>
