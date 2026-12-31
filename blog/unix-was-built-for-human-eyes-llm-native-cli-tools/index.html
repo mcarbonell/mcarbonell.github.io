@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unix Was Built for Human Eyes: Designing LLM-Native CLI Tools — mcarbonell.lab</title>
+<meta name="description" content="Classic terminal tools assume a human reader who can visually skim 500 lines in half a second. AI coding agents have finite attention, token budgets, and context rot. Here is a deterministic set of Unix pipes designed for how LLMs actually read.">
+<meta property="og:title" content="Unix Was Built for Human Eyes: Designing LLM-Native CLI Tools — mcarbonell.lab">
+<meta property="og:description" content="Classic terminal tools assume a human reader who can visually skim 500 lines in half a second. AI coding agents have finite attention, token budgets, and context rot. Here is a deterministic set of Unix pipes designed for how LLMs actually read.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://mcarbonell.github.io/blog/unix-was-built-for-human-eyes-llm-native-cli-tools/">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="mcarbonell.lab RSS" href="../../feed.xml">
+<link rel="stylesheet" href="../../styles.css">
+<script src="../../theme.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="../../">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span class="brand-name">mcarbonell.lab</span>
+      <span class="brand-sub">// independent AI research</span>
+    </a>
+    <nav class="nav-tabs" aria-label="Primary">
+        <a class="nav-tab active" href="../../">01/blog</a>
+        <a class="nav-tab" href="../../research/">02/research</a>
+        <a class="nav-tab" href="../../about/">03/about</a>
+      <span class="nav-sep" aria-hidden="true"></span>
+      <a class="nav-tab" href="https://github.com/mcarbonell" target="_blank" rel="noopener">github ↗</a>
+      <a class="nav-tab" href="../../feed.xml">rss</a>
+      <button id="theme-toggle" class="theme-btn" type="button" aria-label="Toggle theme">☾</button>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+<a class="back-link" href="../../">← back to 01/blog</a>
+
+<article>
+  <header class="article-header">
+    <div class="article-meta">
+      <span>2026-12-31</span>
+      <span>·</span>
+      <span>6 min read</span>
+      <span>·</span>
+      <span class="tag-accent">[agents] · [cli] · [systems] · [architecture]</span>
+    </div>
+    <h1>Unix Was Built for Human Eyes: Designing LLM-Native CLI Tools</h1>
+    <p class="article-lead">Classic terminal tools assume a human reader who can visually skim 500 lines in half a second. AI coding agents have finite attention, token budgets, and context rot. Here is a deterministic set of Unix pipes designed for how LLMs actually read.</p>
+  </header>
+
+  <div class="prose">
+<p>Classic Unix tools were built for human eyes and human keyboards. <code>cat</code>, <code>ls</code>, <code>grep</code>, <code>less</code>, <code>make</code>, <code>pytest</code>, and <code>git diff</code> all share an implicit assumption: a person is sitting in front of a screen, able to visually scan 500 lines in half a second, ignore progress bars and ANSI color codes, and scroll back when something looks off.</p>
+<p>An AI coding agent does not read like that.</p>
+<p>Every wasted byte written to <code>stdout</code> becomes tokens in the model&#x27;s working context. Progress bars, repeated compiler warnings, and 400 lines of passing test output do not merely cost money: they dilute attention, accelerate context rot, and push earlier architectural decisions out of view. Right now, most agent setups expect the LLM to adapt to human-oriented interfaces. When a command dumps 12,000 lines, the harness usually falls back to <code>head</code> or <code>tail</code>, blindly slicing off the middle of the output where the actual root cause often lives.</p>
+<p>There is a missing layer between Unix and coding agents: <strong>small, 100% deterministic CLI filters built around the strengths and limits of LLM context</strong>. No extra LLM calls, no hidden summarization agents, sub-10 ms latency, and zero irreversible information loss.</p>
+<blockquote><p><em>Note: This is a design note, not a released tool yet. The commands and examples below are a concrete proposal for an interface I have not implemented yet (and plan to prototype alongside SOMA).</em></p></blockquote>
+<hr>
+<h2>Why existing Unix tools fall short for agents</h2>
+<ul><li><strong><code>less</code> is interactive.</strong> Paging with a keyboard is useless to a stateless tool call.</li><li><strong><code>head</code> and <code>tail</code> are blind.</strong> Truncating by line count keeps boilerplate headers or trailing summary noise while dropping the first failing assertion in the middle.</li><li><strong><code>grep</code> requires knowing what you are looking for.</strong> On an unfamiliar build failure or noisy log, the agent often does not yet know the right regex.</li><li><strong>Repeated runs repeat everything.</strong> During a debugging loop, an agent may run <code>pytest</code> or <code>g++</code> fifteen times in a row. Each run re-emits the same 98% unchanged output into the transcript.</li></ul>
+<p>The goal is not to replace Unix, but to add a handful of composable pipes designed for token-bounded readers.</p>
+<hr>
+<h2>Six deterministic primitives for an LLM-native shell</h2>
+<h3>1. <code>| digest</code> (structural deduplication)</h3>
+<p>Before an output ever touches the model&#x27;s context, strip ANSI escape codes and carriage-return progress bars (<code>\r</code>), then collapse repetitive lines by normalizing timestamps, memory addresses, and line numbers:</p>
+<pre><code class="language-text"># Raw build/test output: 1,840 lines (~18,000 tokens)
+# After `cargo test 2&gt;&amp;1 | digest`: 14 lines (~220 tokens)
+
+[x412] Compiling crate &lt;NAME&gt; ...
+[x87]  WARNING: deprecated call at line &lt;N&gt;
+PASS: 143 tests
+FAIL: parser::test_nested_templates (src/parser.rs:214)
+  assertion `left == right` failed
+  left:  AstNode::Ident(&quot;T&quot;)
+  right: AstNode::Generic(&quot;T&quot;, [Int])</code></pre>
+<p>On real <code>pytest</code>, <code>cargo</code>, <code>npm</code>, <code>make</code>, and <code>docker build</code> logs, simple deterministic normalization cuts 90% to 98% of tokens while preserving every unique error verbatim.</p>
+<h3>2. <code>| delta</code> (diff against the previous run)</h3>
+<p>In iterative edit-test-debug loops, the agent rarely needs the full test report again. It needs the <strong>derivative</strong> relative to the last execution of the same command:</p>
+<pre><code class="language-text">$ pytest | delta
+FIXED:     test_parser_generics (+1)
+NEW FAIL:  test_type_inference (-1)  [tests/test_types.py:88]
+UNCHANGED: 142 pass, 2 fail</code></pre>
+<p>Now a 15-turn debugging session stops paying 15x the context cost of the test suite.</p>
+<h3>3. <code>@out_&lt;id&gt;</code> (stateless <code>less</code> via addressable handles)</h3>
+<p>When a command produces a large output, the shell layer should not dump 14,000 lines into working memory, and it should not throw them away either. Instead, it persists the raw output to an ephemeral handle (<code>@out_42</code>) and returns a compact 8-line index card:</p>
+<pre><code class="language-text">@out_42 | exit=1 | 14,210 lines (~135K tokens) | saved to buffer
+errors: 3 unique (first at L4102: TypeError in src/eval.py)
+warnings: 94 collapsed into 2 patterns
+hint: inspect @out_42 --grep &quot;TypeError&quot; --ctx 3 | --lines 4095:4130</code></pre>
+<p>The agent can then query <code>@out_42</code> selectively without re-running an expensive build or test command. In <a href="https://github.com/mcarbonell/soma" target="_blank" rel="noopener">SOMA</a> (my four-layer bounded-memory agent architecture), this maps directly onto the split between <strong>working attention (L1)</strong> and an <strong>immutable episodic ledger (L2)</strong>: L1 stays clean and bounded while L2 keeps every raw byte auditable on demand.</p>
+<h3>4. <code>| root</code> (root-cause extraction for traces and compilers)</h3>
+<p>Stack traces and C++/Rust/TypeScript compiler cascades bury the first real mistake under dozens of frames from <code>node_modules</code>, <code>site-packages</code>, or STL headers. A deterministic <code>| root</code> filter drops external library frames by default, isolates the first non-cascading error, and attaches 3 to 5 lines of surrounding workspace source code.</p>
+<h3>5. <code>| outline</code> and <code>| schema</code> (skeletons instead of <code>cat</code>)</h3>
+<p>Agents constantly <code>cat</code> entire 800-line files or 50 KB JSON dumps just to locate one function or field name.</p>
+<ul><li><strong><code>outline src/solver.py</code></strong> returns a symbol map with exact line ranges (<code>class TSPSolver [L18-L254]: update_heuristics [L160-L174]</code>) so the next read is surgical.</li><li><strong><code>schema data/results.csv</code></strong> returns column names, inferred types, null counts, row count, and two sample rows.</li></ul>
+<h3>6. <code>| budget &lt;N&gt;</code> (token-aware pipe)</h3>
+<p>A hard upper bound on output size, enforced by a deterministic cascade rather than blind truncation:</p>
+<pre><code class="language-bash">make test 2&gt;&amp;1 | budget 600</code></pre>
+<p>If the raw output already fits within 600 tokens, pass it through untouched. Otherwise, automatically apply: strip noise, deduplicate (<code>digest</code>), prioritize <code>stderr</code> and unique failures (<code>root</code>), and spill the full raw log to <code>@out_&lt;id&gt;</code> with an index card.</p>
+<hr>
+<h2>What about the web?</h2>
+<p>Terminal text browsers like <code>lynx</code> and <code>w3m</code> were built for a pre-JavaScript web and break on modern SPAs. Agents browsing documentation or web apps face the same problem as terminal logs: raw HTML is mostly layout noise, scripts, and navigation chrome.</p>
+<p>The same design philosophy applies to a <code>web &lt;url&gt;</code> command backed by a headless browser that emits either clean Markdown (via Readability) or a compact accessibility tree with numeric element IDs, composable directly with <code>| outline</code>, <code>| budget &lt;N&gt;</code>, and <code>@out_&lt;id&gt;</code>.</p>
+<hr>
+<h2>Dumb pipes, sharp tools, and The Bitter Lesson</h2>
+<p>Notice what these primitives deliberately do <strong>not</strong> do: they do not use a secondary LLM to summarize stdout, and they do not silently decide what the agent is allowed to forget.</p>
+<p>Hidden summarization inside an agent harness is fragile. It loses exact line numbers, hides subtle edge cases, and puts brittle programmer heuristics between the model and reality. In contrast, deterministic pipes follow the same principle behind <a href="https://github.com/mcarbonell/soma" target="_blank" rel="noopener">SOMA</a> and <a href="../the-compact-representation-principle/">The Compact Representation Principle</a>: <strong>expose sharp, lossless primitives in the environment, keep raw state addressable, and let the model act as the control policy over what it inspects.</strong></p>
+<p>Early signs of this category are already starting to appear (for example, local multimodal CLI filters that turn folders of images into compact JSON or labeled contact sheets before touching a Vision LLM&#x27;s context). The broader opportunity is much larger: rebuilding the everyday Unix filter layer around token budgets, attention geometry, and iterative agent loops.</p>
+<p>And unlike vague agent benchmarks, a toolkit like this has a clean, unforgiving evaluation metric: <strong>percentage of context tokens saved across real multi-turn coding sessions (SWE-bench, Terminal-Bench, long refactors) while maintaining or improving task pass rate.</strong></p>
+<hr>
+<p><em>Ideas, design, and SOMA framing are mine; drafted and edited in dialogue with Gemini.</em></p>
+  </div>
+
+  <nav class="post-nav" aria-label="Post navigation">
+    <a href="../the-compact-representation-principle/">← The Compact Representation Principle: representation is an algorithmic decision</a>
+    <span></span>
+  </nav>
+</article>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <span>© 2026 Mario Raúl Carbonell Martínez · Static, zero trackers</span>
+    <div class="footer-links">
+      <a href="../../feed.xml">RSS</a>
+      <a href="https://github.com/mcarbonell" target="_blank" rel="noopener">GitHub</a>
+      <a href="mailto:marioraulcarbonell@gmail.com">Email</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
