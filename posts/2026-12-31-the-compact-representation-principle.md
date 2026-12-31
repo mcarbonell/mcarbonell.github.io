@@ -45,6 +45,8 @@ This is a strong claim, not a theorem, and it faces two serious counterweights:
 
 Does LLM scaling falsify the principle? No, it illustrates its exact boundary. General architectures do not escape representation; they **replace brittle, hand-crafted domain priors with general, substrate-aligned representations** (parallelizable self-attention, residual parameterization, continuous token embeddings) that allow massive compute to traverse a much higher frontier. Scaling traveled remarkably far *because* the Transformer representation had already opened that road. The principle would fail as a guide only if such jumps routinely occurred while state variables, encoding, parameterization, and cost models genuinely remained fixed across paradigms (say, scaling vanilla RNNs without changing the sequential bottleneck).
 
+![Conceptual schematic of compute scale vs. performance frontiers across representations](../../assets/crp-frontiers.svg)
+
 ### Compactness is task-relative
 
 Why call it **compact** rather than merely "aligned"? Because a representation is compact with respect to a task when it minimizes the **representational overhead and path length** between the task's true degrees of freedom and the machine's primitive operations $O$, making irrelevant variation cheap to ignore. Compactness does not mean fewer bits, fewer parameters, or fewer total FLOPs.
@@ -81,6 +83,8 @@ The transition to attention makes this clear. Recurrent networks have $O(N)$ tot
 Attention pays $O(N^2)$ quadratic arithmetic cost during training to buy $O(1)$ information distance between any two positions and full sequence parallelism. It is worse on one axis and better on two others that proved far more binding. Its success does not mean "quadratic is compact"; it means compactness is relative to the failing resource.
 
 Attention is best classified as representation–algorithm co-design. And once it solved sequential training depth, a new bottleneck emerged at inference: autoregressive decoding pays $O(N)$ work and memory bandwidth per token via the growing KV cache. Modern state-space and linear-attention models (S4, Mamba, DeltaNet) are not a nostalgic return to old RNNs; they are the next representational move against inference data movement.
+
+![Multi-axis complexity trade-offs comparing Classic RNNs, Softmax Transformers, and SSM / Delta-Rule architectures](../../assets/crp-multiaxis-cost.svg)
 
 ---
 
