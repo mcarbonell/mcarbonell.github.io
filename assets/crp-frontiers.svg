@@ -21,17 +21,17 @@
   <text x="468" y="314" fill="#334155" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="end">Compute / Scale →</text>
   <text x="26" y="165" fill="#334155" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" transform="rotate(-90 26 165)">Performance Frontier (Chess) ↑</text>
 
-  <!-- Curve 1: Manual HCE plateau -->
-  <path d="M 70 272 Q 165 206 250 198 T 455 194" fill="none" stroke="#e11d48" stroke-width="3.2" stroke-linecap="round"/>
-  <circle cx="250" cy="198" r="4.5" fill="#e11d48"/>
-  <line x1="250" y1="198" x2="250" y2="232" stroke="#94a3b8" stroke-width="1" stroke-dasharray="2 2"/>
-  <text x="250" y="246" fill="#64748b" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle">Representational plateau</text>
+  <!-- Curve 1: Manual HCE plateau (strictly monotonic asymptotic) -->
+  <path d="M 70 272 C 125 208, 220 196, 455 194" fill="none" stroke="#e11d48" stroke-width="3.2" stroke-linecap="round"/>
+  <circle cx="255" cy="202" r="4.5" fill="#e11d48"/>
+  <line x1="255" y1="202" x2="255" y2="236" stroke="#94a3b8" stroke-width="1" stroke-dasharray="2 2"/>
+  <text x="255" y="250" fill="#64748b" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle">Representational plateau</text>
 
   <!-- Curve 2: AlphaZero / Lc0 (ResNet + MCTS) -->
-  <path d="M 125 272 Q 225 204 310 134 T 455 112" fill="none" stroke="#2563eb" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M 125 272 C 195 156, 285 118, 455 114" fill="none" stroke="#2563eb" stroke-width="3.2" stroke-linecap="round"/>
 
   <!-- Curve 3: NNUE + Alpha-Beta -->
-  <path d="M 185 272 Q 285 180 365 88 T 455 54" fill="none" stroke="#059669" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M 185 272 C 250 112, 325 58, 455 54" fill="none" stroke="#059669" stroke-width="3.2" stroke-linecap="round"/>
 
   <!-- Dedicated right-hand legend column (x: 484..686, zero overlap with curves) -->
   <g font-family="system-ui, -apple-system, sans-serif">
