@@ -1,43 +1,59 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
-  <rect x="0" y="0" width="640" height="360" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 360" width="700" height="360">
+  <rect x="0" y="0" width="700" height="360" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
 
-  <!-- Grid lines -->
+  <!-- Grid lines (plot area x: 70..465, y: 40..290) -->
   <g stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4 4">
-    <line x1="72" y1="80" x2="600" y2="80"/>
-    <line x1="72" y1="150" x2="600" y2="150"/>
-    <line x1="72" y1="220" x2="600" y2="220"/>
-    <line x1="200" y1="40" x2="200" y2="290"/>
-    <line x1="340" y1="40" x2="340" y2="290"/>
-    <line x1="480" y1="40" x2="480" y2="290"/>
+    <line x1="70" y1="80" x2="465" y2="80"/>
+    <line x1="70" y1="150" x2="465" y2="150"/>
+    <line x1="70" y1="220" x2="465" y2="220"/>
+    <line x1="170" y1="40" x2="170" y2="290"/>
+    <line x1="270" y1="40" x2="270" y2="290"/>
+    <line x1="370" y1="40" x2="370" y2="290"/>
   </g>
 
   <!-- Axes -->
-  <line x1="72" y1="290" x2="600" y2="290" stroke="#334155" stroke-width="1.8"/>
-  <line x1="72" y1="290" x2="72" y2="36" stroke="#334155" stroke-width="1.8"/>
-  <polygon points="600,290 591,285 591,295" fill="#334155"/>
-  <polygon points="72,36 67,45 77,45" fill="#334155"/>
+  <line x1="70" y1="290" x2="472" y2="290" stroke="#334155" stroke-width="1.8"/>
+  <line x1="70" y1="290" x2="70" y2="34" stroke="#334155" stroke-width="1.8"/>
+  <polygon points="472,290 463,285 463,295" fill="#334155"/>
+  <polygon points="70,34 65,43 75,43" fill="#334155"/>
 
   <!-- Axis labels -->
-  <text x="596" y="316" fill="#334155" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="end">Compute / Scale →</text>
-  <text x="26" y="168" fill="#334155" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" transform="rotate(-90 26 168)">Performance Frontier ↑</text>
+  <text x="468" y="314" fill="#334155" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="end">Compute / Scale →</text>
+  <text x="26" y="165" fill="#334155" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" transform="rotate(-90 26 165)">Performance Frontier (Chess) ↑</text>
 
-  <!-- Curve 1: Inherited / Hand-crafted plateau -->
-  <path d="M 72 272 Q 185 202 285 196 T 575 190" fill="none" stroke="#e11d48" stroke-width="3.2" stroke-linecap="round"/>
-  <circle cx="285" cy="196" r="4.5" fill="#e11d48"/>
-  <text x="285" y="178" fill="#64748b" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle">Representational plateau</text>
-  <text x="572" y="178" fill="#be123c" font-size="12" font-weight="700" font-family="system-ui, -apple-system, sans-serif" text-anchor="end">Inherited / hand-crafted prior</text>
-  <text x="572" y="210" fill="#9f1239" font-size="10.5" font-family="system-ui, -apple-system, sans-serif" text-anchor="end">(e.g., manual chess HCE)</text>
+  <!-- Curve 1: Manual HCE plateau -->
+  <path d="M 70 272 Q 165 206 250 198 T 455 194" fill="none" stroke="#e11d48" stroke-width="3.2" stroke-linecap="round"/>
+  <circle cx="250" cy="198" r="4.5" fill="#e11d48"/>
+  <line x1="250" y1="198" x2="250" y2="232" stroke="#94a3b8" stroke-width="1" stroke-dasharray="2 2"/>
+  <text x="250" y="246" fill="#64748b" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle">Representational plateau</text>
 
-  <!-- Curve 2: General substrate-aligned representation -->
-  <path d="M 145 272 Q 265 200 365 128 T 575 102" fill="none" stroke="#2563eb" stroke-width="3.2" stroke-linecap="round"/>
-  <text x="572" y="92" fill="#1d4ed8" font-size="12" font-weight="700" font-family="system-ui, -apple-system, sans-serif" text-anchor="end">Substrate-aligned general representation</text>
-  <text x="572" y="120" fill="#1e40af" font-size="10.5" font-family="system-ui, -apple-system, sans-serif" text-anchor="end">(e.g., ResNet + MCTS / Transformer)</text>
+  <!-- Curve 2: AlphaZero / Lc0 (ResNet + MCTS) -->
+  <path d="M 125 272 Q 225 204 310 134 T 455 112" fill="none" stroke="#2563eb" stroke-width="3.2" stroke-linecap="round"/>
 
-  <!-- Curve 3: Representation-algorithm co-design -->
-  <path d="M 220 272 Q 340 182 435 90 T 575 48" fill="none" stroke="#059669" stroke-width="3.2" stroke-linecap="round"/>
-  <text x="572" y="38" fill="#047857" font-size="12" font-weight="700" font-family="system-ui, -apple-system, sans-serif" text-anchor="end">Representation–algorithm co-design</text>
-  <text x="572" y="64" fill="#065f46" font-size="10.5" font-family="system-ui, -apple-system, sans-serif" text-anchor="end">(e.g., sparse incremental NNUE + alpha-beta)</text>
+  <!-- Curve 3: NNUE + Alpha-Beta -->
+  <path d="M 185 272 Q 285 180 365 88 T 455 54" fill="none" stroke="#059669" stroke-width="3.2" stroke-linecap="round"/>
+
+  <!-- Dedicated right-hand legend column (x: 484..686, zero overlap with curves) -->
+  <g font-family="system-ui, -apple-system, sans-serif">
+    <!-- Label 3 (Emerald) -->
+    <circle cx="486" cy="54" r="4.5" fill="#059669"/>
+    <text x="498" y="51" fill="#047857" font-size="12" font-weight="700">Co-design</text>
+    <text x="498" y="66" fill="#065f46" font-size="10.5">NNUE + alpha-beta</text>
+    <text x="498" y="80" fill="#64748b" font-size="10">(sparse incremental state)</text>
+
+    <!-- Label 2 (Blue) -->
+    <circle cx="486" cy="116" r="4.5" fill="#2563eb"/>
+    <text x="498" y="113" fill="#1d4ed8" font-size="12" font-weight="700">General neural prior</text>
+    <text x="498" y="128" fill="#1e40af" font-size="10.5">AlphaZero / Lc0</text>
+    <text x="498" y="142" fill="#64748b" font-size="10">(ResNet + MCTS)</text>
+
+    <!-- Label 1 (Rose) -->
+    <circle cx="486" cy="194" r="4.5" fill="#e11d48"/>
+    <text x="498" y="191" fill="#be123c" font-size="12" font-weight="700">Inherited prior</text>
+    <text x="498" y="206" fill="#9f1239" font-size="10.5">Hand-crafted HCE</text>
+    <text x="498" y="220" fill="#64748b" font-size="10">(manual eval terms)</text>
+  </g>
 
   <!-- Footnote -->
-  <text x="336" y="344" fill="#64748b" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle">Conceptual schematic: scale moves along a curve; re-representation opens a new curve.</text>
+  <text x="350" y="344" fill="#64748b" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle">Conceptual schematic (chess domain): scale moves along a curve; re-representation opens a new curve.</text>
 </svg>

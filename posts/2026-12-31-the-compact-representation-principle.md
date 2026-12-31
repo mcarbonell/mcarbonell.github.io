@@ -2,7 +2,7 @@
 title: "The Compact Representation Principle: representation is an algorithmic decision"
 date: 2026-12-31
 tags: [algorithms, foundations, architectures, essay]
-summary: Every representation is a bet about what can be ignored. Why the largest discontinuities in computing come from re-expressing state and primitives, how this interacts with Sutton's Bitter Lesson and LLM scaling, and an eight-axis diagnostic procedure.
+summary: Every representation is a bet about what can be ignored. Why the largest discontinuities in computing often come from re-expressing state and primitives, how this interacts with Sutton's Bitter Lesson and LLM scaling, and an eight-axis diagnostic procedure.
 math: true
 ---
 
@@ -11,7 +11,7 @@ math: true
 
 The largest discontinuities in computing often do not come from executing an inherited procedure faster. They arise when a system is re-expressed so that a previously impractical algorithm becomes viable. This essay calls that pattern the **Compact Representation Principle**: for a fixed task, substrate, data distribution, and objective, representation constrains the achievable frontier by deciding what state is maintained and which transitions are local, expensive, or invisible.
 
-The idea has a long lineage: Amarel (1968) on problem reformulation, Simon (1969) on making solutions transparent through representation, Marr's (1982) level of representation and algorithm, and systems maxims like Brooks's *"show me your tables."* What this essay adds is a crisp boundary against tautology, an explicit multi-axis view of cost, and a practical eight-axis diagnostic procedure for deciding *when* a rewrite should target the representation rather than the inner loop.
+The idea has a long lineage: Amarel (1968) on problem reformulation, Simon (1981) on making solutions transparent through representation, Marr's (1982) level of representation and algorithm, and systems maxims like Brooks's *"show me your tables."* What this essay adds is a crisp boundary against tautology, an explicit multi-axis view of cost, and a practical eight-axis diagnostic procedure for deciding *when* a rewrite should target the representation rather than the inner loop.
 
 ---
 
@@ -41,9 +41,9 @@ This definition makes the leverage point explicit. A representation chooses whic
 
 This is a strong claim, not a theorem, and it faces two serious counterweights:
 1. **Deep Blue** (Campbell, Hoane & Hsu, 2002): custom hardware and deeper search produced a discontinuity within a largely established alpha-beta evaluation framework.
-2. **Sutton's *Bitter Lesson* (2019) and LLM scaling (2019–2023):** from GPT-2 to GPT-4, the Transformer architecture, tokenization family, and next-token objective remained broadly fixed while scale alone unlocked dramatic capability jumps.
+2. **Sutton's Bitter Lesson (2019) and LLM scaling (2019–2023):** from GPT-2 to GPT-4, the Transformer architecture, tokenization family, and next-token objective remained broadly fixed while scale alone unlocked dramatic capability jumps.
 
-Does LLM scaling falsify the principle? No, it illustrates its exact boundary. General architectures do not escape representation; they **replace brittle, hand-crafted domain priors with general, substrate-aligned representations** (parallelizable self-attention, residual parameterization, continuous token embeddings) that allow massive compute to traverse a much higher frontier. Scaling traveled remarkably far *because* the Transformer representation had already opened that road. The principle would fail as a guide only if such jumps routinely occurred while state variables, encoding, parameterization, and cost models genuinely remained fixed across paradigms (say, scaling vanilla RNNs without changing the sequential bottleneck).
+Does LLM scaling falsify the principle? No, it shows its exact boundary, and we can check that empirically. In Kaplan et al. (2020), when LSTMs and Transformers are compared at equal compute, LSTMs plateau on late-context tokens: the two representations sit on genuinely different frontiers. At the same time, Kaplan et al. also show the honest counterweight to my thesis: *within* the Transformer family, architectural shape (depth vs. width) mattered far less than raw scale. General architectures do not escape representation; they **replace brittle, hand-crafted domain priors with general, substrate-aligned representations** (parallelizable self-attention, residual parameterization, continuous embeddings) that allow massive compute to traverse a much higher frontier. Scaling traveled remarkably far *because* the Transformer representation had already opened that road.
 
 ![Conceptual schematic of compute scale vs. performance frontiers across representations](../../assets/crp-frontiers.svg)
 
@@ -68,7 +68,7 @@ Calling every clever algorithm a representation change makes the principle tauto
 
 Two practical tests separate an algorithm from a re-representation:
 1. **Graph test:** Did we find a better route through the same state graph, or did we change the graph by changing what is stored, visible, or primitive?
-2. **Persistence test:** Does the newly introduced state *persist* across queries or transitions so that other algorithms can reuse it? By this test, bitboards, NNUE accumulators, and computational graphs clearly qualify as representations, while the FFT's transient butterfly intermediates sit cleanly on the boundary as co-design.
+2. **Persistence test:** Does the newly introduced state *persist* across queries or transitions so that other algorithms can reuse it? By this test, bitboards and NNUE accumulators clearly qualify as persistent data representations. In reverse-mode automatic differentiation, the *computational graph* (or tape) persists as a program representation while runtime activations and adjoints are transient; and the FFT's transient butterfly intermediates sit cleanly on the boundary as co-design.
 
 Similarly, physical memory-layout changes (such as columnar storage, cache tiling, or bit-packing) leave the *semantic* state unchanged, yet cross from pure implementation into data re-representation whenever they change which hardware operations (SIMD column scans, bitwise masks) become primitive in $O$.
 
@@ -82,7 +82,7 @@ The transition to attention makes this clear. Recurrent networks have $O(N)$ tot
 
 Attention pays $O(N^2)$ quadratic arithmetic cost during training to buy $O(1)$ information distance between any two positions and full sequence parallelism. It is worse on one axis and better on two others that proved far more binding. Its success does not mean "quadratic is compact"; it means compactness is relative to the failing resource.
 
-Attention is best classified as representation–algorithm co-design. And once it solved sequential training depth, a new bottleneck emerged at inference: autoregressive decoding pays $O(N)$ work and memory bandwidth per token via the growing KV cache. Modern state-space and linear-attention models (S4, Mamba, DeltaNet) are not a nostalgic return to old RNNs; they are the next representational move against inference data movement.
+Attention is best classified as representation–algorithm co-design. Once it solved sequential training depth, a new bottleneck emerged at inference: autoregressive decoding pays $O(N)$ work and memory bandwidth per token via the growing KV cache. Modern state-space and linear-attention models (S4, Mamba, DeltaNet; Yang et al., 2024) are the next representational move against inference data movement, restoring $O(1)$ decode bandwidth and $O(\log N)$ parallel scan depth. Yet there is no free lunch here either: by compressing history back into a fixed-size matrix state, they re-introduce a hard **exact-recall / state-capacity ceiling** on dense associative copying (Arora et al., 2023; Jelassi et al., 2024). That multi-axis trade-off is precisely why production systems increasingly combine both in hybrid SSM + Attention architectures.
 
 ![Multi-axis complexity trade-offs comparing Classic RNNs, Softmax Transformers, and SSM / Delta-Rule architectures](../../assets/crp-multiaxis-cost.svg)
 
@@ -93,7 +93,7 @@ Attention is best classified as representation–algorithm co-design. And once i
 - **Bitboards.** Representing a chessboard as 64-bit masks maps board geometry onto CPU machine words. Attacks and move generation become bitwise primitives rather than repeated 2D array scans. This is a clean data re-representation: the same game state is encoded via $\varphi$ so that geometric relations map directly to cheap primitives in $O$.
 - **Fast Fourier Transform.** Cooley and Tukey's FFT (1965) reduces the DFT from $O(N^2)$ to $O(N \log N)$ by exposing a recursive sparse factorization. Because its butterfly intermediates are transient rather than persistent state, "co-design" is more accurate than claiming pure re-representation.
 - **Reverse-mode automatic differentiation.** A differentiable program with a scalar-valued output can be re-expressed as a computational graph whose intermediate activations and adjoints are maintained (Linnainmaa, 1970; Baur & Strassen, 1983). A reverse pass then computes the full gradient at a small constant multiple of a forward pass, independent of the number of parameters. Notice the classic multi-axis trade-off: reverse-mode AD wins dramatically on FLOPs by paying in **memory** to store intermediates.
-- **NNUE.** Introduced for shogi (Nasu, 2018) and adopted in Stockfish (2020), NNUE combines sparse king-relative features with a first-layer accumulator updated incrementally on make/unmake. Its update cost is independent of total piece or active-feature count and search depth (scaling only with hidden width and the few changed features), while accepting a concrete representational trade-off: moving the king invalidates the king-relative coordinates and forces a full accumulator refresh. It is not merely "adding a neural net"; it is co-designing an incremental state representation for alpha-beta search.
+- **NNUE.** Introduced for shogi (Nasu, 2018) and adopted in Stockfish (2020), NNUE combines sparse king-relative features with a first-layer accumulator updated incrementally on make/unmake. Its update cost is independent of total piece or active-feature count and search depth (scaling only with hidden width and the few changed features), while accepting a concrete representational trade-off: moving the king invalidates the king-relative coordinates and forces a full accumulator refresh (a cost Stockfish later mitigated by iterating on the representation again with accumulator caches known as *Finny tables*). It is not merely "adding a neural net"; it is co-designing an incremental state representation for alpha-beta search.
 
 The recurring pattern is not that one format is universally superior. Gains arrive when a representation exposes locality, sparsity, symmetry, factorization, hierarchy, incrementality, or an invariant that the task actually possesses.
 
@@ -114,7 +114,7 @@ Representation does not create structure out of thin air. A change fails when th
 
 ## 6. The diagnostic procedure
 
-Before optimizing an inner loop, identify the failing cost axis. Then ask whether the candidate change improves implementation, navigation, or the representation itself. (For human-facing notation, Larkin & Simon, 1987, showed that two informationally equivalent representations can differ dramatically in computational efficiency.)
+Before optimizing an inner loop, identify the failing cost axis. Then ask whether the candidate change improves implementation, navigation, or the representation itself.
 
 | Failing axis | Structural regularity to seek | Representational move |
 |---|---|---|
@@ -124,24 +124,24 @@ Before optimizing an inner loop, identify the failing cost axis. Then ask whethe
 | **Recomputation** | Incrementality | Accumulators, memoization, delta encoding, incremental views |
 | **Sample complexity** | Invariance, equivariance, compositionality | Convolution, equivariant networks, augmentation |
 | **Trainability** | Identity as default, well-scaled signal | Residual parameterization, normalization, initialization |
-| **Search-space size** | Invariants, abstraction, symmetry | Canonical forms, symmetry breaking, state abstraction |
+| **Search-space size / topology** | Invariants, abstraction, symmetry | Canonical forms, symmetry breaking, state abstraction |
 | **Human comprehension** | Notational leverage | Diagrams, DSLs, algebraic notation (Larkin & Simon, 1987) |
 
 Two questions should precede any rewrite:
 1. *Which portion of this cost belongs to the problem, and which belongs only to its representation?*
 2. *What assumptions about $S$, $O$, or $\varphi$ were inherited rather than chosen?*
 
-### A worked example: TSP local search
+### A worked example: reframing TSP search
 
-Consider escaping local minima in the Traveling Salesperson Problem. In standard 2-opt or 3-opt, the state $S$ is a completed tour and the primitive operations $O$ are local edge swaps. The failing axis is **search-space topology**: escaping a deep basin requires changing many edges simultaneously, so people tune complex schedules (Simulated Annealing) or larger $k$-opt moves.
+Changing a representation does not only mean changing a data structure; it can change how we frame what a "move" is. In standard 2-opt or 3-opt local search for the Traveling Salesperson Problem, the state $S$ is a completed tour and the primitives $O$ are local edge swaps. The failing axis is **search-space topology**: escaping a deep local minimum requires mutating many edges simultaneously. Classic TSP solvers (such as Lin–Kernighan, LKH, and ejection chains) attack this by chaining increasingly complex edge-swap sequences inside edge space.
 
-Applying the diagnostic procedure asks whether the bottleneck is the problem or the edge-swap representation. Switching $S$ from *completed tours* to *constructive decision paths* over a greedy neighbor ordering (Limited Discrepancy Search + heuristic promotion) changes $O$ completely: a single deviation ($K = 1$) early in construction triggers a greedy cascade that reconfigures dozens of edges at once, and promoting successful edges to rank 0 sweeps separable traps without raising $K$. The problem (TSP) never changed; changing $\langle S, O \rangle$ reshaped the neighborhood graph.
+Applying the diagnostic procedure asks whether the bottleneck is the problem or the edge-swap framing itself. Instead of editing finished tours, we can re-represent a candidate solution as a **sequence of constructive decisions** over a greedy neighbor ordering, explored via Limited Discrepancy Search (Harvey & Ginsberg, 1995): allow at most $K$ deviations from the greedy choice during tour construction, and whenever a better tour is found, move its edges to the front of each city's neighbor list. Under Section 2's criteria, this is **representation–algorithm co-design**: $\varphi$ builds a tour from a decision path at $O(N^2)$ setup cost (sorting neighbor lists), the updated neighbor ordering persists across search passes, and a single early deviation ($K=1$) cascades through the greedy builder to produce a globally different tour. On standard TSPLIB instances (`berlin52`, `kroA100`), this lightweight reformulation reaches within 1.6–2.3% of optimal with zero schedule tuning (detailed in [a companion note](../searching-in-decision-space-k-alternatives-and-ripple-insertion/)).
 
 ---
 
 ## 7. Using the procedure with generative models
 
-Generative coding models have made implementation, profiling, and local optimization dramatically cheaper. That shifts where careful framing pays off. A typical prompt silently freezes $\langle S, O, \varphi \rangle$ (the schema, types, APIs, and input format) and asks the model to optimize *inside* that graph. Recent reliability studies also show that larger, more instructable models still fail unpredictably on simple or altered tasks and rarely abstain when a framing is awkward (Zhou et al., 2024).
+Generative coding models have made implementation, profiling, and local optimization dramatically cheaper. That shifts where careful framing pays off. A typical prompt silently freezes $\langle S, O, \varphi \rangle$ (the schema, types, APIs, and input format) and asks the model to optimize *inside* that graph.
 
 The practical takeaway is straightforward: **do not only ask an LLM to speed up the current loop.** Before generating code, hand it the failing cost axis from Section 6 and explicitly ask for two or three alternative $\langle S', O', \varphi' \rangle$ formulations, along with their conversion costs and hardware trade-offs. Let the model materialize and benchmark candidates; keep the choice of representation an explicit decision rather than an inherited default.
 
@@ -158,6 +158,7 @@ The Compact Representation Principle is not a promise that every hard problem hi
 ## Selected References
 
 - Amarel, S. (1968). On representations of problems of reasoning about actions. *Machine Intelligence*, 3, 131–171.
+- Arora, S., Eyuboglu, S., Timalsina, A., Johnson, I., Poli, M., Zou, J., Rudra, A., & Ré, C. (2023). Zoology: Measuring and improving recall in efficient language models. `arXiv:2312.04927`.
 - Baur, W., & Strassen, V. (1983). The complexity of partial derivatives. *Theoretical Computer Science*, 22(3), 317–330.
 - Bennett, C. H. (1988). Logical depth and physical complexity. In R. Herken (Ed.), *The Universal Turing Machine: A Half-Century Survey*.
 - Brooks, F. P. (1975). *The Mythical Man-Month*. Addison-Wesley.
@@ -165,9 +166,12 @@ The Compact Representation Principle is not a promise that every hard problem hi
 - Cooley, J. W., & Tukey, J. W. (1965). An algorithm for the machine calculation of complex Fourier series. *Mathematics of Computation*, 19(90), 297–301.
 - Gu, A., Goel, K., & Ré, C. (2021). Efficiently modeling long sequences with structured state spaces. `arXiv:2111.00396`.
 - Gu, A., & Dao, T. (2023). Mamba: Linear-time sequence modeling with selective state spaces. `arXiv:2312.00752`.
+- Harvey, W. D., & Ginsberg, M. L. (1995). Limited discrepancy search. *IJCAI*, 607–615.
 - Hernández-Orallo, J., & Dowe, D. L. (2010). Measuring universal intelligence: Towards an anytime intelligence test. *Artificial Intelligence*, 174(18), 1508–1539.
 - Hernández-Orallo, J. (2017). *The Measure of All Minds: Evaluating Natural and Artificial Intelligence*. Cambridge University Press.
 - Hooker, S. (2020). The hardware lottery. `arXiv:2009.06489`.
+- Jelassi, S., Brandfonbrener, D., Kakade, S. M., & Malach, E. (2024). Repeat after me: Transformers are better than state space models at copying. *ICML*.
+- Kaplan, J., et al. (2020). Scaling laws for neural language models. `arXiv:2001.08361`.
 - Larkin, J. H., & Simon, H. A. (1987). Why a diagram is (sometimes) worth ten thousand words. *Cognitive Science*, 11(1), 65–100.
 - Levin, L. A. (1973). Universal sequential search problems. *Problems of Information Transmission*, 9(3), 265–266.
 - Linnainmaa, S. (1970). *The representation of the cumulative rounding error of an algorithm as a Taylor expansion of the local rounding errors*. Master's thesis, University of Helsinki.
@@ -175,11 +179,11 @@ The Compact Representation Principle is not a promise that every hard problem hi
 - Nasu, Y. (2018). Efficiently updatable neural-network-based evaluation functions for computer shogi. Ziosoft Computer Shogi Club.
 - Rissanen, J. (1978). Modeling by shortest data description. *Automatica*, 14(5), 465–471.
 - Shannon, C. E. (1959). Coding theorems for a discrete source with a fidelity criterion. *IRE National Convention Record*, 4, 142–163.
-- Simon, H. A. (1969). *The Sciences of the Artificial*. MIT Press.
+- Simon, H. A. (1981). *The Sciences of the Artificial* (2nd ed.). MIT Press.
 - Sutton, R. (2019). The bitter lesson. *Incomplete Ideas*.
 - Vaswani, A., et al. (2017). Attention is all you need. *NeurIPS*.
 - Wolpert, D. H., & Macready, W. G. (1997). No free lunch theorems for optimization. *IEEE Transactions on Evolutionary Computation*, 1(1), 67–82.
-- Zhou, L., Schellaert, W., Martínez-Plumed, F., Moros-Daval, Y., Ferri, C., & Hernández-Orallo, J. (2024). Larger and more instructable language models become less reliable. *Nature*, 634, 61–68.
+- Yang, S., Wang, B., Zhang, Y., Shen, Y., & Kim, Y. (2024). Parallelizing linear transformers with the delta rule over sequence length. *NeurIPS*.
 
 ---
 
