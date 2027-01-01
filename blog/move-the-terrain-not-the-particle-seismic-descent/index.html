@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Move the Terrain, Not the Particle: SeismicDescent — mcarbonell.lab</title>
+<meta name="description" content="Classical non-convex optimizers hold the loss landscape fixed and complicate the particle. SeismicDescent leaves the particle doing pure descent and deforms the terrain with spatially correlated waves. What works, what fails, and audited benchmarks.">
+<meta property="og:title" content="Move the Terrain, Not the Particle: SeismicDescent — mcarbonell.lab">
+<meta property="og:description" content="Classical non-convex optimizers hold the loss landscape fixed and complicate the particle. SeismicDescent leaves the particle doing pure descent and deforms the terrain with spatially correlated waves. What works, what fails, and audited benchmarks.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://mcarbonell.github.io/blog/move-the-terrain-not-the-particle-seismic-descent/">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="mcarbonell.lab RSS" href="../../feed.xml">
+<link rel="stylesheet" href="../../styles.css">
+<script src="../../theme.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="../../">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span class="brand-name">mcarbonell.lab</span>
+      <span class="brand-sub">// independent AI research</span>
+    </a>
+    <nav class="nav-tabs" aria-label="Primary">
+        <a class="nav-tab active" href="../../">01/blog</a>
+        <a class="nav-tab" href="../../research/">02/research</a>
+        <a class="nav-tab" href="../../about/">03/about</a>
+      <span class="nav-sep" aria-hidden="true"></span>
+      <a class="nav-tab" href="https://github.com/mcarbonell" target="_blank" rel="noopener">github ↗</a>
+      <a class="nav-tab" href="../../feed.xml">rss</a>
+      <button id="theme-toggle" class="theme-btn" type="button" aria-label="Toggle theme">☾</button>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+<a class="back-link" href="../../">← back to 01/blog</a>
+
+<article>
+  <header class="article-header">
+    <div class="article-meta">
+      <span>2027-01-01</span>
+      <span>·</span>
+      <span>6 min read</span>
+      <span>·</span>
+      <span class="tag-accent">[optimization] · [algorithms] · [research]</span>
+    </div>
+    <h1>Move the Terrain, Not the Particle: SeismicDescent</h1>
+    <p class="article-lead">Classical non-convex optimizers hold the loss landscape fixed and complicate the particle. SeismicDescent leaves the particle doing pure descent and deforms the terrain with spatially correlated waves. What works, what fails, and audited benchmarks.</p>
+  </header>
+
+  <div class="prose">
+<p>In classical non-convex optimization, almost every algorithm starts from the same mental picture: the loss landscape is fixed, and the particle is what we make smarter. When gradient descent gets trapped in a local minimum, we add momentum, inject i.i.d. noise, run simulated annealing with random jumps, or restart from scratch.</p>
+<p><a href="https://github.com/mcarbonell/seismic-descent" target="_blank" rel="noopener">SeismicDescent</a> flips what is held fixed and what is allowed to move. Instead of making the particle jump out of valleys, <strong>we keep the particle rolling downhill and trigger spatially correlated earthquakes in the terrain itself</strong>:</p>
+<p>$$f_{\text{total}}(x, t) = f_{\text{original}}(x) + A(t)\,\text{noise}(x, t)$$</p>
+<p>Here $f_{\text{original}}(x)$ is the true objective, $\text{noise}(x, t)$ is a smooth, spatially correlated field that drifts over time, and $A(t)$ is a cyclical amplitude schedule. The best solution found so far is always tracked against the unperturbed $f_{\text{original}}(x)$, so the artificial deformation never corrupts the final answer.</p>
+<p><img src="../../assets/seismic-descent-concept.svg" alt="Static terrain vs SeismicDescent moving terrain" loading="lazy"></p>
+<p><em>Figure 1: Classical local search holds the terrain fixed and tries to kick the particle over barriers. SeismicDescent temporarily tilts the barrier using a coherent wave so ordinary descent slides into neighboring basins.</em></p>
+<hr>
+<h2>Why spatially correlated noise instead of random jumps</h2>
+<p>Simulated Annealing and noisy SGD perturb the particle with independent random kicks. Two nearby points get uncorrelated noise, so the search has to stumble across a ridge by luck.</p>
+<p>When the perturbation is <strong>spatially correlated</strong> (Perlin noise in 2D, or a Gaussian Random Field in $D$ dimensions), neighboring points move together. A local basin temporarily tilts into a smooth slope, and the particle glides across boundaries instead of teleporting blindly. Because $A(t)$ oscillates between positive and negative polarity, barriers do not just flatten: during negative phases they temporarily invert into funnels.</p>
+<p>You can watch this happen live in the browser without installing anything:</p>
+<ul><li><a href="https://mcarbonell.github.io/seismic-descent/visualizer/1d_explorer.html" target="_blank" rel="noopener">1D Seismic Explorer</a> (shows the original function, the moving wave, and coverage across basins)</li><li><a href="https://mcarbonell.github.io/seismic-descent/visualizer/index.html" target="_blank" rel="noopener">2D Interactive Map</a> (Perlin earthquakes pushing a swarm across 2D multimodal landscapes)</li></ul>
+<hr>
+<h2>Scaling past 2D with Random Fourier Features</h2>
+<p>Grid-based Perlin noise explodes exponentially with dimension ($2^D$ corners per lookup). To scale cleanly to $D$ dimensions with exact analytic gradients, we approximate a stationary Gaussian Random Field using <strong>Random Fourier Features</strong> (Rahimi &amp; Recht, 2007):</p>
+<p>$$\text{noise}(x, t) \approx \sqrt{\frac{2}{R}} \sum_{r=1}^{R} \cos(\omega_r \cdot x + t\,d_r + \phi_r)$$</p>
+<p>The nice consequence is that the gradient of the seismic field has a closed-form analytic expression in $O(R \cdot D)$, with no finite differences and no grid storage. In higher dimensions ($D \ge 10$), replacing i.i.d. frequency vectors with <strong>Orthogonal Random Features (ORF)</strong> via block-orthonormal Haar/QR projections reduces redundant wave directions and improves coverage.</p>
+<hr>
+<h2>What actually mattered in practice (v7 to v23)</h2>
+<p>The core idea fits in five lines of math, but getting it to behave well on standard 5D, 10D, and 20D benchmarks (Rosenbrock, Rastrigin, Ackley, Schwefel) took 23 iterations of ablations. Four engineering details turned out to matter far more than expected:</p>
+<ol><li><strong>Directional $L_2$ gradient normalization.</strong> Without normalizing $\nabla f / \|\nabla f\|$, steep valleys like Rosenbrock blow up (median error $&gt; 10{,}000$). Normalizing the gradient decouples step size from raw objective scale.</li><li><strong>A non-zero step floor (<code>dt_floor = 0.2</code>).</strong> Pure sinusoidal amplitude schedules freeze the swarm near zero-crossings. Keeping a 20% baseline velocity cut median error by 24% on Rastrigin and 30% on Rosenbrock.</li><li><strong>Phase-modulated swarm gravity.</strong> Pulling particles gently toward the global best $x_{\text{best}}$ during seismic calm, $\gamma(t) = \gamma_0(1 - |A(t)|/A_{\max})$, and shutting that pull off during peak quakes prevented premature collapse while cutting error by 35% on Rosenbrock 10D and 58% on Ackley 5D.</li><li><strong>Continuous coverage vs. CMA-ES collapse.</strong> On Rastrigin 5D across evaluation budgets from 500 to 25,000 (15 trials per point, v20 base), CMA-ES dominates at low budgets (500 to 10,000 evals), then contracts prematurely ($\sigma \to 0$) and stalls at median 6.96 by 25,000 evals. SeismicDescent keeps oscillating across basins and crosses ahead at 25,000 evals (median <strong>4.85</strong> vs. 6.96 CMA-ES and 5.44 SA), while running faster per evaluation on CPU.</li></ol>
+<p>In the unified v23 architecture (<code>SeismicChampionV23</code>), combining ORF/Ortho-Lissajous waves, phase-modulated gravity, phase-gated heavy-ball momentum, and diagonal curvature scaling cut Rosenbrock 20D median error by 90% over v20 (355.6 down to 35.8, though CMA-ES still leads at 16.2 on Rosenbrock).</p>
+<pre><code class="language-python">from seismic_descent import seismic_champion_v23, ALL_FUNCTIONS
+
+rastrigin = ALL_FUNCTIONS[&quot;rastrigin&quot;]
+best_x, best_val, info = seismic_champion_v23(
+    fn=rastrigin[&quot;fn&quot;],
+    fn_grad=rastrigin[&quot;grad&quot;],
+    x0_real=[3.0] * 10,
+    bounds=[[-5.12, 5.12]] * 10,
+    n_steps=2000,
+    n_particles=10,
+    noise_engine=&quot;orf&quot;,
+)</code></pre>
+<hr>
+<h2>Honest limitations and audited negative findings</h2>
+<p>It is easy to cherry-pick multimodal functions and declare victory. In October 2026 I ran a formal audit of the whole repository (51 unit/regression tests, paired Wilcoxon + Holm-Bonferroni ablations across 12 functions in 2D, 5D, 10D, and 20D; full reports in <a href="https://github.com/mcarbonell/seismic-descent/tree/main/docs/audit_2026" target="_blank" rel="noopener"> PH0 </a>). Four limitations came out clearly:</p>
+<ul><li><strong>Not a free lunch on unimodal landscapes.</strong> Paired ablations (correlated seismic noise vs. power-matched white noise vs. no noise) confirm that the seismic field helps on heavily multimodal landscapes, but <strong>hurts on near-unimodal functions</strong> (such as Ackley, Dixon-Price, and Trid at higher $D$), where the swarm gravity and momentum terms do the real work.</li><li><strong>The $\sqrt{D}$ noise-to-signal problem.</strong> For a fixed RFF amplitude, the noise-to-signal ratio grows as $\sqrt{D}$ (measured: 1.4x at $D=2$ up to 5.6x at $D=20$). High-dimensional runs need explicit dimension-normalized amplitude scaling.</li><li><strong>Correlated vs. white noise at low $D$.</strong> Power-matched i.i.d. noise is often competitive with correlated fields in low dimensions; the correlation advantage shows up mainly on higher-dimensional multimodal problems.</li><li><strong>A retracted theoretical claim.</strong> An early version of the project&#x27;s theory notes claimed that the particle&#x27;s ergodic density converged to a heavy-tailed Laplacian distribution ($e^{-|x|}$). Re-testing against the packaged NumPy optimizer refuted it: per-basin folded densities showed negative excess kurtosis, and Gaussian fits beat Laplace across every configuration tested. The original observation was an artifact of extra dynamics in the 1D browser visualizer. The retraction is documented in the repo alongside the verification scripts.</li></ul>
+<p>SeismicDescent is also not ready for large neural network training yet: the prototype PyTorch optimizer materializes an $R \times \#\text{params}$ noise matrix, which only fits models under roughly 1M parameters.</p>
+<hr>
+<h2>Why I still like this idea</h2>
+<p>Even with all those caveats, SeismicDescent is one of my favorite concrete examples of <a href="../the-compact-representation-principle/">The Compact Representation Principle</a>. The math is elementary, the code is small and reproducible, and the whole design came from questioning a single inherited assumption: that the landscape has to sit still while the optimizer does all the gymnastics.</p>
+<p>Code, interactive visualizers, and the full 2026 audit live at <a href="https://github.com/mcarbonell/seismic-descent" target="_blank" rel="noopener">github.com/mcarbonell/seismic-descent</a>.</p>
+<hr>
+<p><em>Ideas, code, visualizers, and 2026 audit are mine; drafted and edited in dialogue with Gemini.</em></p>
+  </div>
+
+  <nav class="post-nav" aria-label="Post navigation">
+    <a href="../unix-was-built-for-human-eyes-llm-native-cli-tools/">← Unix Was Built for Human Eyes: Designing LLM-Native CLI Tools</a>
+    <span></span>
+  </nav>
+</article>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <span>© 2027 Mario Raúl Carbonell Martínez · Static, zero trackers</span>
+    <div class="footer-links">
+      <a href="../../feed.xml">RSS</a>
+      <a href="https://github.com/mcarbonell" target="_blank" rel="noopener">GitHub</a>
+      <a href="mailto:marioraulcarbonell@gmail.com">Email</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

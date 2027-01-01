@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 320" width="720" height="320">
+  <rect x="0" y="0" width="720" height="320" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+
+  <!-- Left Panel: Classical (Static Terrain) -->
+  <rect x="20" y="20" width="330" height="252" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+  <text x="185" y="44" fill="#334155" font-size="12.5" font-weight="700" font-family="system-ui, -apple-system, sans-serif" text-anchor="middle">Classical: Static Terrain</text>
+  <text x="185" y="60" fill="#64748b" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle">f(x) fixed · particle trapped</text>
+
+  <!-- Static Landscape Curve (Left): local min around x=115, barrier at x=175, global min around x=260 -->
+  <path d="M 40 120 C 68 120, 88 205, 118 205 C 145 205, 155 130, 180 130 C 208 130, 222 240, 258 240 C 292 240, 305 135, 330 115"
+        fill="none" stroke="#334155" stroke-width="2.6" stroke-linecap="round"/>
+
+  <!-- Trapped Particle -->
+  <circle cx="118" cy="197" r="7" fill="#e11d48"/>
+  <text x="118" y="226" fill="#be123c" font-size="10" font-weight="600" font-family="system-ui, -apple-system, sans-serif" text-anchor="middle">Local minimum</text>
+  <text x="180" y="118" fill="#64748b" font-size="10" font-family="system-ui, -apple-system, sans-serif" text-anchor="middle">Barrier</text>
+  <text x="258" y="258" fill="#047857" font-size="10" font-weight="600" font-family="system-ui, -apple-system, sans-serif" text-anchor="middle">Global minimum</text>
+
+  <!-- Small stuck arrows around particle -->
+  <path d="M 103 190 L 109 194" stroke="#e11d48" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M 133 190 L 127 194" stroke="#e11d48" stroke-width="1.6" stroke-linecap="round"/>
+
+  <!-- Right Panel: Seismic Descent (Deformed Terrain) -->
+  <rect x="370" y="20" width="330" height="252" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+  <text x="535" y="44" fill="#047857" font-size="12.5" font-weight="700" font-family="system-ui, -apple-system, sans-serif" text-anchor="middle">SeismicDescent: Move the Terrain</text>
+  <text x="535" y="60" fill="#64748b" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle">f(x) + A(t)·noise(x,t) · barrier tilts</text>
+
+  <!-- Ghost of original f(x) -->
+  <path d="M 390 120 C 418 120, 438 205, 468 205 C 495 205, 505 130, 530 130 C 558 130, 572 240, 608 240 C 642 240, 655 135, 680 115"
+        fill="none" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="4 4" stroke-linecap="round"/>
+
+  <!-- Spatially correlated seismic wave (blue subtle curve at top/middle) -->
+  <path d="M 390 105 C 435 80, 475 82, 520 115 C 565 148, 615 155, 680 128"
+        fill="none" stroke="#2563eb" stroke-width="1.6" stroke-dasharray="2 3" opacity="0.7"/>
+  <text x="448" y="83" fill="#2563eb" font-size="9.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle">correlated wave</text>
+
+  <!-- Deformed Total Landscape: lifts left valley, lowers barrier into smooth slope to global basin -->
+  <path d="M 390 106 C 425 112, 450 150, 485 162 C 520 174, 545 182, 575 212 C 600 237, 622 244, 645 205 C 660 180, 670 140, 680 125"
+        fill="none" stroke="#059669" stroke-width="2.8" stroke-linecap="round"/>
+
+  <!-- Rolling Particle moving downhill -->
+  <circle cx="520" cy="166" r="7" fill="#059669"/>
+  <path d="M 532 170 L 560 186" stroke="#059669" stroke-width="2.2" stroke-linecap="round"/>
+  <polygon points="564,189 554,188 559,180" fill="#059669"/>
+  <text x="530" y="152" fill="#047857" font-size="10" font-weight="600" font-family="system-ui, -apple-system, sans-serif" text-anchor="middle">Rolls downhill</text>
+
+  <text x="608" y="258" fill="#047857" font-size="10" font-weight="600" font-family="system-ui, -apple-system, sans-serif" text-anchor="middle">Global basin</text>
+
+  <!-- Footer -->
+  <text x="360" y="298" fill="#64748b" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle">Best point is always tracked against the true unperturbed objective f(x).</text>
+</svg>

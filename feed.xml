@@ -6,7 +6,14 @@
     <atom:link href="https://mcarbonell.github.io/feed.xml" rel="self" type="application/rss+xml" />
     <description>Independent AI researcher in Valencia. Classical algorithms, hardware-aware architectures, zeroth-order optimisation, agent control and mechanistic interpretability.</description>
     <language>en</language>
-    <lastBuildDate>Thu, 31 Dec 2026 14:58:15 +0000</lastBuildDate>
+    <lastBuildDate>Fri, 01 Jan 2027 15:44:21 +0000</lastBuildDate>
+    <item>
+      <title>Move the Terrain, Not the Particle: SeismicDescent</title>
+      <link>https://mcarbonell.github.io/blog/move-the-terrain-not-the-particle-seismic-descent/</link>
+      <guid>https://mcarbonell.github.io/blog/move-the-terrain-not-the-particle-seismic-descent/</guid>
+      <pubDate>Fri, 01 Jan 2027 00:00:00 +0000</pubDate>
+      <description>Classical non-convex optimizers hold the loss landscape fixed and complicate the particle. SeismicDescent leaves the particle doing pure descent and deforms the terrain with spatially correlated waves. What works, what fails, and audited benchmarks.</description>
+    </item>
     <item>
       <title>Unix Was Built for Human Eyes: Designing LLM-Native CLI Tools</title>
       <link>https://mcarbonell.github.io/blog/unix-was-built-for-human-eyes-llm-native-cli-tools/</link>
