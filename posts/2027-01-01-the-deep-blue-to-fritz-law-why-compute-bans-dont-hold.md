@@ -7,6 +7,10 @@ summary: In 1997 it took 480 custom IBM chips to beat Garry Kasparov. Nine years
 
 I know computer chess from the inside. In the 1990s I co-authored a chess engine called *Killer*, competed in the Spanish Computer Chess Championship, and organized the 2nd championship in Valencia in 1994 ([Chess Programming Wiki](https://www.chessprogramming.org/Mario_Carbonell_Martinez)). Anyone who lived through that era watched a lesson unfold in real time that AI policy discussions still keep forgetting.
 
+![Participants at the 2nd Spanish Computer Chess Championship, Valencia, 1994](../../assets/sccc1994-group.jpg)
+
+*Participants at the 2nd Spanish Computer Chess Championship, Valencia, 1994.*
+
 In May 1997, **Deep Blue** defeated Garry Kasparov. At the time, it looked like peak supercomputing: 30 IBM RS/6000 SP nodes packed with 480 custom VLSI chess chips, evaluating roughly 200 million positions per second. It was a one-off industrial monument that no individual could dream of owning.
 
 Less than a decade later, in 2006, **Deep Fritz 10** defeated reigning world champion Vladimir Kramnik 4-2 running on a consumer Intel Core 2 Duo PC. Already by 2004, commercial engines on ordinary desktop CPUs were playing at super-grandmaster strength. Today, Stockfish with NNUE runs on a cheap smartphone and would crush Deep Blue without breaking a sweat.
