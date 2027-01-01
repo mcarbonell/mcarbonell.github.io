@@ -6,7 +6,14 @@
     <atom:link href="https://mcarbonell.github.io/feed.xml" rel="self" type="application/rss+xml" />
     <description>Independent AI researcher in Valencia. Classical algorithms, hardware-aware architectures, zeroth-order optimisation, agent control and mechanistic interpretability.</description>
     <language>en</language>
-    <lastBuildDate>Fri, 01 Jan 2027 15:56:59 +0000</lastBuildDate>
+    <lastBuildDate>Fri, 01 Jan 2027 16:06:08 +0000</lastBuildDate>
+    <item>
+      <title>The Deep Blue to Fritz Law: Why Compute Bans Don&#x27;t Hold</title>
+      <link>https://mcarbonell.github.io/blog/the-deep-blue-to-fritz-law-why-compute-bans-dont-hold/</link>
+      <guid>https://mcarbonell.github.io/blog/the-deep-blue-to-fritz-law-why-compute-bans-dont-hold/</guid>
+      <pubDate>Fri, 01 Jan 2027 00:00:00 +0000</pubDate>
+      <description>In 1997 it took 480 custom IBM chips to beat Garry Kasparov. Nine years later, Deep Fritz beat Vladimir Kramnik on a consumer Intel CPU. Why algorithmic compression and hardware scaling break governance plans built on permanent compute monopolies.</description>
+    </item>
     <item>
       <title>Move the Terrain, Not the Particle: SeismicDescent</title>
       <link>https://mcarbonell.github.io/blog/move-the-terrain-not-the-particle-seismic-descent/</link>

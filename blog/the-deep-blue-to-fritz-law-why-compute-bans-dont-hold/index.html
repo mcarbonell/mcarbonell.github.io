@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Deep Blue to Fritz Law: Why Compute Bans Don&#x27;t Hold — mcarbonell.lab</title>
+<meta name="description" content="In 1997 it took 480 custom IBM chips to beat Garry Kasparov. Nine years later, Deep Fritz beat Vladimir Kramnik on a consumer Intel CPU. Why algorithmic compression and hardware scaling break governance plans built on permanent compute monopolies.">
+<meta property="og:title" content="The Deep Blue to Fritz Law: Why Compute Bans Don&#x27;t Hold — mcarbonell.lab">
+<meta property="og:description" content="In 1997 it took 480 custom IBM chips to beat Garry Kasparov. Nine years later, Deep Fritz beat Vladimir Kramnik on a consumer Intel CPU. Why algorithmic compression and hardware scaling break governance plans built on permanent compute monopolies.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://mcarbonell.github.io/blog/the-deep-blue-to-fritz-law-why-compute-bans-dont-hold/">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="mcarbonell.lab RSS" href="../../feed.xml">
+<link rel="stylesheet" href="../../styles.css">
+<script src="../../theme.js"></script>
+
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="../../">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span class="brand-name">mcarbonell.lab</span>
+      <span class="brand-sub">// independent AI research</span>
+    </a>
+    <nav class="nav-tabs" aria-label="Primary">
+        <a class="nav-tab active" href="../../">01/blog</a>
+        <a class="nav-tab" href="../../research/">02/research</a>
+        <a class="nav-tab" href="../../about/">03/about</a>
+      <span class="nav-sep" aria-hidden="true"></span>
+      <a class="nav-tab" href="https://github.com/mcarbonell" target="_blank" rel="noopener">github ↗</a>
+      <a class="nav-tab" href="../../feed.xml">rss</a>
+      <button id="theme-toggle" class="theme-btn" type="button" aria-label="Toggle theme">☾</button>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+<a class="back-link" href="../../">← back to 01/blog</a>
+
+<article>
+  <header class="article-header">
+    <div class="article-meta">
+      <span>2027-01-01</span>
+      <span>·</span>
+      <span>5 min read</span>
+      <span>·</span>
+      <span class="tag-accent">[ai-policy] · [algorithms] · [hardware] · [essay]</span>
+    </div>
+    <h1>The Deep Blue to Fritz Law: Why Compute Bans Don&#x27;t Hold</h1>
+    <p class="article-lead">In 1997 it took 480 custom IBM chips to beat Garry Kasparov. Nine years later, Deep Fritz beat Vladimir Kramnik on a consumer Intel CPU. Why algorithmic compression and hardware scaling break governance plans built on permanent compute monopolies.</p>
+  </header>
+
+  <div class="prose">
+<p>I know computer chess from the inside. In the 1990s I co-authored a chess engine called <em>Killer</em>, competed in the Spanish Computer Chess Championship, and organized the 2nd championship in Valencia in 1994 (<a href="https://www.chessprogramming.org/Mario_Carbonell_Martinez" target="_blank" rel="noopener">Chess Programming Wiki</a>). Anyone who lived through that era watched a lesson unfold in real time that AI policy discussions still keep forgetting.</p>
+<p>In May 1997, <strong>Deep Blue</strong> defeated Garry Kasparov. At the time, it looked like peak supercomputing: 30 IBM RS/6000 SP nodes packed with 480 custom VLSI chess chips, evaluating roughly 200 million positions per second. It was a one-off industrial monument that no individual could dream of owning.</p>
+<p>Less than a decade later, in 2006, <strong>Deep Fritz 10</strong> defeated reigning world champion Vladimir Kramnik 4-2 running on a consumer Intel Core 2 Duo PC. Already by 2004, commercial engines on ordinary desktop CPUs were playing at super-grandmaster strength. Today, Stockfish with NNUE runs on a cheap smartphone and would crush Deep Blue without breaking a sweat.</p>
+<p>Call that pattern the <strong>Deep Blue to Fritz Law</strong>: <em>frontier capability that requires a supercomputer today compresses onto consumer hardware within a few years.</em></p>
+<hr>
+<h2>Two engines of compression, not one</h2>
+<p>People often attribute this purely to Moore&#x27;s law. That misses half the story. Hardware gets faster, denser, and cheaper per watt, but <strong>algorithms and representation do at least as much of the work</strong>.</p>
+<p>In computer chess, Fritz and later Stockfish did not beat Deep Blue by matching its raw 200 million nodes per second on a laptop. They beat it by searching far more selectively (null-move pruning, Late Move Reductions, better move ordering), representing the board as 64-bit bitboards, and eventually co-designing sparse incremental neural evaluation (NNUE). Better algorithms shrank the compute requirement by orders of magnitude while hardware caught up from below.</p>
+<p>The exact same double compression is happening right now in language models:</p>
+<ul><li><strong>Distillation and data quality</strong> let small models inherit capabilities that originally required massive pretraining runs.</li><li><strong>Architectural sparsity and hybrid memory</strong> (high-sparsity MoEs, linear/MLA attention hybrids, on-chip weight layouts) cut active FLOPs and memory bandwidth per token dramatically.</li><li><strong>Quantization</strong> (FP8, INT4, FP4, and sub-2-bit ternary formats) shrinks the VRAM footprint until frontier-class models from two years ago fit on a single gaming GPU or laptop.</li></ul>
+<p>Every frontier breakthrough starts expensive. None of them stays expensive for long.</p>
+<hr>
+<h2>Why the &quot;enriched uranium&quot; analogy breaks down</h2>
+<p>A surprising number of AI governance and safety proposals rest on an implicit analogy to nuclear non-proliferation. The idea is simple: frontier training requires gigantic datacenters, specialized chips, and megawatts of power. Therefore, if we monitor, license, or cap large compute clusters (or centralize frontier training inside a single international &quot;monolab&quot; or enforce a global training ban), we can contain dangerous capabilities indefinitely.</p>
+<p>That analogy works for <strong>enriched uranium</strong> because the physical barrier never shrinks. You cannot distill a centrifuge into a Python script, and Moore&#x27;s law does not let a hobbyist enrich uranium-235 on a laptop nine years later.</p>
+<p>With software and algorithms, a compute ban only regulates the <strong>instantaneous frontier</strong> for a narrow window of time. It cannot put discovered capabilities back in the bottle:</p>
+<ol><li><strong>Algorithms leak and compound.</strong> Even if you freeze the largest training runs tomorrow, researchers and engineers will keep improving architectures, quantization, post-training, and inference harnesses on modest hardware.</li><li><strong>Consumer hardware keeps rising.</strong> The capability level that required a billion-dollar cluster in 2024 or 2025 steadily drifts down into workstations, small local clusters, and eventually single consumer devices.</li><li><strong>Enforcement scales poorly once capability goes local.</strong> You can inspect a 100,000-GPU facility from orbit via its power grid and cooling towers. You cannot inspect millions of local machines running open weights or distilled checkpoints.</li></ol>
+<p>A safety plan whose exit condition depends on permanently banning frontier AI or maintaining a global compute monopoly is fighting gravity. It assumes that today&#x27;s hardware threshold will remain a permanent wall, when history shows it is a receding tide.</p>
+<hr>
+<h2>What actually holds when capability democratizes</h2>
+<p>Pointing out that compute bans do not hold is not an argument against AI safety. It is an argument against <strong>fragile</strong> safety strategies that rely on permanent centralization or security through scarcity.</p>
+<p>Computer security learned this lesson decades ago. Early cryptographic policy tried to treat strong encryption like munitions and restrict its export. That failed because math is portable. Real security arrived only when the industry stopped assuming adversaries lacked access to strong cryptography and instead built <strong>defense in depth</strong>: hardened systems, continuous auditing, verifiable protocols, and open defensive tools that scale with the threat.</p>
+<p>AI safety faces the same shift. If today&#x27;s frontier capabilities are guaranteed to become tomorrow&#x27;s local consumer software, then resilient safety has to survive widespread deployment:</p>
+<ul><li><strong>Harden the targets, not just the datacenters.</strong> Critical infrastructure, software supply chains, and biosecurity need automated AI-assisted defense that stays ahead of local offense.</li><li><strong>Design for verifiability and bounded control.</strong> Favor architectures, agent harnesses, and formal/automated verification methods where safety does not depend on hoping nobody else can run a capable model.</li><li><strong>Accept decentralization as a baseline condition.</strong> Hyperscalers will always have a niche at the very top of the scale curve, just as IBM kept a mainframe niche after the PC arrived. But the center of gravity will move outward.</li></ul>
+<p>Deep Blue was a monument. Fritz was a program on a desktop. Any plan for the next decade of AI that forgets how quickly monuments become software is building on sand.</p>
+<hr>
+<p><em>Ideas and computer-chess background are mine; drafted and edited in dialogue with Gemini.</em></p>
+  </div>
+
+  <nav class="post-nav" aria-label="Post navigation">
+    <a href="../move-the-terrain-not-the-particle-seismic-descent/">← Move the Terrain, Not the Particle: SeismicDescent</a>
+    <span></span>
+  </nav>
+</article>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <span>© 2027 Mario Raúl Carbonell Martínez · Static, zero trackers</span>
+    <div class="footer-links">
+      <a href="../../feed.xml">RSS</a>
+      <a href="https://github.com/mcarbonell" target="_blank" rel="noopener">GitHub</a>
+      <a href="mailto:marioraulcarbonell@gmail.com">Email</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
