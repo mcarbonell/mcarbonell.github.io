@@ -20,6 +20,16 @@ Here $f_{\text{original}}(x)$ is the true objective, $\text{noise}(x, t)$ is a s
 
 ---
 
+## How the idea started
+
+The idea did not come from an optimization textbook. While learning deep learning, I was watching [Welch Labs' video on loss landscapes](https://www.youtube.com/watch?v=NrO20Jb-hy0) and noticed how much those 3D surfaces looked like procedural game terrain generated with Perlin noise.
+
+That led to a simple question: what if we add a second, procedural terrain on top of the real loss landscape, oscillate it over time, and run plain gradient descent on the sum? In principle, the gradient would still carry information from the true objective while the shifting terrain let the particle escape local minima.
+
+The very first Perlin prototype beat Simulated Annealing on 2D benchmarks on the first try. When I pushed into higher dimensions and started benchmarking against CMA-ES, my coding assistant suggested replacing Perlin grids with Random Fourier Features (RFF). Later iterations added Orthogonal Random Features and incommensurate Lissajous wave fields.
+
+---
+
 ## Why spatially correlated noise instead of random jumps
 
 Simulated Annealing and noisy SGD perturb the particle with independent random kicks. Two nearby points get uncorrelated noise, so the search has to stumble across a ridge by luck.

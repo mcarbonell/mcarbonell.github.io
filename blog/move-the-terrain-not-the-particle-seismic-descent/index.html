@@ -46,7 +46,7 @@
     <div class="article-meta">
       <span>2027-01-01</span>
       <span>·</span>
-      <span>6 min read</span>
+      <span>7 min read</span>
       <span>·</span>
       <span class="tag-accent">[optimization] · [algorithms] · [research]</span>
     </div>
@@ -61,6 +61,11 @@
 <p>Here $f_{\text{original}}(x)$ is the true objective, $\text{noise}(x, t)$ is a smooth, spatially correlated field that drifts over time, and $A(t)$ is a cyclical amplitude schedule. The best solution found so far is always tracked against the unperturbed $f_{\text{original}}(x)$, so the artificial deformation never corrupts the final answer.</p>
 <p><img src="../../assets/seismic-descent-concept.svg" alt="Static terrain vs SeismicDescent moving terrain" loading="lazy"></p>
 <p><em>Figure 1: Classical local search holds the terrain fixed and tries to kick the particle over barriers. SeismicDescent temporarily tilts the barrier using a coherent wave so ordinary descent slides into neighboring basins.</em></p>
+<hr>
+<h2>How the idea started</h2>
+<p>The idea did not come from an optimization textbook. While learning deep learning, I was watching <a href="https://www.youtube.com/watch?v=NrO20Jb-hy0" target="_blank" rel="noopener">Welch Labs&#x27; video on loss landscapes</a> and noticed how much those 3D surfaces looked like procedural game terrain generated with Perlin noise.</p>
+<p>That led to a simple question: what if we add a second, procedural terrain on top of the real loss landscape, oscillate it over time, and run plain gradient descent on the sum? In principle, the gradient would still carry information from the true objective while the shifting terrain let the particle escape local minima.</p>
+<p>The very first Perlin prototype beat Simulated Annealing on 2D benchmarks on the first try. When I pushed into higher dimensions and started benchmarking against CMA-ES, my coding assistant suggested replacing Perlin grids with Random Fourier Features (RFF). Later iterations added Orthogonal Random Features and incommensurate Lissajous wave fields.</p>
 <hr>
 <h2>Why spatially correlated noise instead of random jumps</h2>
 <p>Simulated Annealing and noisy SGD perturb the particle with independent random kicks. Two nearby points get uncorrelated noise, so the search has to stumble across a ridge by luck.</p>
