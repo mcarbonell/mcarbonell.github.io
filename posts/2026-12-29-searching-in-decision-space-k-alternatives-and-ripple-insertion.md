@@ -6,7 +6,7 @@ summary: Classical local search for TSP thinks in edge swaps. Searching in const
 math: true
 ---
 
-Most intuition about combinatorial optimization—especially the Traveling Salesperson Problem (TSP)—is quietly shaped by **edge-space local search**. When people picture a local minimum in TSP, they imagine a tour where swapping 2 or 3 edges (2-opt, 3-opt) makes the route worse, and escaping requires mutating many edges at once.
+Most intuition about combinatorial optimization (especially the Traveling Salesperson Problem (TSP)) is quietly shaped by **edge-space local search**. When people picture a local minimum in TSP, they imagine a tour where swapping 2 or 3 edges (2-opt, 3-opt) makes the route worse, and escaping requires mutating many edges at once.
 
 That picture is accurate for edge-swap neighborhoods. It is much less accurate when you search in **constructive decision space**.
 
@@ -22,7 +22,9 @@ This note summarizes the core ideas, empirical results, and complexity boundarie
 2. Allow at most $K$ rank-weighted deviations from the heuristic during construction: picking the 1st greedy choice costs $0$, the 2nd costs $1$, the 3rd costs $2$, and so on.
 3. Repeat across starting seeds (multi-start).
 
-The key difference from 2-opt is **cascading reconfiguration**. A single deviation ($K = 1$) taken early in construction does not change one edge—it shifts which nodes remain unvisited, causing the greedy heuristic to re-route the entire remainder of the tour automatically. A jump of distance $K = 1$ in *decision space* can cross a valley of dozens of edges in *edge space*.
+The key difference from 2-opt is **cascading reconfiguration**. A single deviation ($K = 1$) taken early in construction does not change one edge: it shifts which nodes remain unvisited, causing the greedy heuristic to re-route the entire remainder of the tour automatically. A jump of distance $K = 1$ in *decision space* can cross a valley of dozens of edges in *edge space*.
+
+![Solution Space vs Decision Space (k-Alternatives + MTF)](../../assets/k-alternatives-decision-space.svg)
 
 ---
 
@@ -53,8 +55,8 @@ for (let i = 0; i < improvedRoute.length - 1; i++) {
 This simple rule has a strong echo of **episodic reinforcement learning** (and a discrete, zero-hyperparameter cousin of ant-colony pheromone reinforcement): a global episode return (total tour length) feeds back into the local decision policy (`localHeuristics`) of every state visited along the trajectory.
 
 Crucially, this changes how traps behave:
-- If an instance contains $M$ **separable traps** (where fixing any single trap improves the total tour), fixing trap 1 costs $K = 1$, after which `updateHeuristics` promotes that fix to rank 0 ($K = 0$). On the next pass, $K = 1$ fixes trap 2, and so on—sweeping all $M$ traps sequentially without ever increasing $K$.
-- Unlike Simulated Annealing or Genetic Algorithms, there are **no temperatures, cooling schedules, or mutation rates** to tune—only $K$.
+- If an instance contains $M$ **separable traps** (where fixing any single trap improves the total tour), fixing trap 1 costs $K = 1$, after which `updateHeuristics` promotes that fix to rank 0 ($K = 0$). On the next pass, $K = 1$ fixes trap 2, and so on: sweeping all $M$ traps sequentially without ever increasing $K$.
+- Unlike Simulated Annealing or Genetic Algorithms, there are **no temperatures, cooling schedules, or mutation rates** to tune: only $K$.
 
 If you have ever written a chess engine, this mechanism is immediately familiar: `localHeuristics` plays the role of **move ordering**, the rank-weighted budget $K$ behaves like **Late Move Reductions (LMR)** (the top move searches at full budget, while 2nd, 3rd, and 4th choices spend progressively more budget and discard bad lines fast), and `updateHeuristics` acts as the **killer-move / history heuristic**, promoting whichever quiet move produced a breakthrough to the front of the list for subsequent searches.
 

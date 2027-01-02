@@ -15,6 +15,8 @@ There is a missing layer between Unix and coding agents: **small, 100% determini
 
 > *Note: This is a design note, not a released tool yet. The commands and examples below are a concrete proposal for an interface I have not implemented yet (and plan to prototype alongside SOMA).*
 
+![Deterministic LLM-Native Pipe Layer: Raw stdout to L1 + L2 handle](../../assets/llm-shell-pipes.svg)
+
 ---
 
 ## Why existing Unix tools fall short for agents

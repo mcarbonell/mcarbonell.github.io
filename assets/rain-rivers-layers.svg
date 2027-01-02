@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 290" width="720" height="290">
+  <rect x="0" y="0" width="720" height="290" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+
+  <text x="360" y="30" fill="#1e293b" font-size="13" font-weight="700" font-family="system-ui, -apple-system, sans-serif" text-anchor="middle">Stratified Identity: Rain (Stateless Substrate) vs. River (Persistent Biography)</text>
+
+  <!-- Layer 4 (Top): L3 Narrative / Knowledge -->
+  <rect x="60" y="48" width="600" height="44" rx="7" fill="#ecfdf5" stroke="#34d399" stroke-width="1.5"/>
+  <text x="80" y="75" fill="#047857" font-size="12" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">L3 · Narrative &amp; Knowledge</text>
+  <text x="640" y="75" fill="#065f46" font-size="11" font-family="system-ui, -apple-system, sans-serif" text-anchor="end">Persistent beliefs, commitments, identity (The River)</text>
+
+  <!-- Layer 3: L2 Episodic Ledger -->
+  <rect x="60" y="102" width="600" height="44" rx="7" fill="#f0fdfa" stroke="#2dd4bf" stroke-width="1.5"/>
+  <text x="80" y="129" fill="#0f766e" font-size="12" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">L2 · Immutable Episodic Ledger</text>
+  <text x="640" y="129" fill="#115e59" font-size="11" font-family="system-ui, -apple-system, sans-serif" text-anchor="end">Verifiable history of actions &amp; outcomes (session_log.jsonl)</text>
+
+  <!-- Layer 2: LoRA / Temperament -->
+  <rect x="60" y="156" width="600" height="44" rx="7" fill="#eff6ff" stroke="#60a5fa" stroke-width="1.5"/>
+  <text x="80" y="183" fill="#1d4ed8" font-size="12" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">Adapter / LoRA Layer</text>
+  <text x="640" y="183" fill="#1e40af" font-size="11" font-family="system-ui, -apple-system, sans-serif" text-anchor="end">Sub-symbolic temperament &amp; consolidated habits</text>
+
+  <!-- Layer 1 (Bottom): Base Weights (Rain) -->
+  <rect x="60" y="210" width="600" height="44" rx="7" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="80" y="237" fill="#334155" font-size="12" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">Foundation Weights (The Rain)</text>
+  <text x="640" y="237" fill="#475569" font-size="11" font-family="system-ui, -apple-system, sans-serif" text-anchor="end">Stateless generative substrate (loss = species-level extinction)</text>
+
+  <!-- Footer -->
+  <text x="360" y="276" fill="#64748b" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle">Vulnerability is not binary: losing a session, a biography, or a foundation model are distinct failures.</text>
+</svg>

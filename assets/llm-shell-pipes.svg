@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 260" width="720" height="260">
+  <rect x="0" y="0" width="720" height="260" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+
+  <text x="360" y="30" fill="#1e293b" font-size="13" font-weight="700" font-family="system-ui, -apple-system, sans-serif" text-anchor="middle">LLM-Native Deterministic Pipe Layer (Zero Extra LLM Calls)</text>
+
+  <!-- Box 1: Raw stdout -->
+  <rect x="24" y="56" width="166" height="126" rx="8" fill="#fff1f2" stroke="#fda4af" stroke-width="1.5"/>
+  <text x="107" y="80" fill="#be123c" font-size="12" font-weight="700" font-family="system-ui, -apple-system, sans-serif" text-anchor="middle">Raw Unix stdout</text>
+  <text x="107" y="100" fill="#475569" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle">cargo / pytest / git</text>
+  <text x="107" y="122" fill="#9f1239" font-size="11" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle">14,210 lines</text>
+  <text x="107" y="140" fill="#9f1239" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle">~135K tokens</text>
+  <text x="107" y="164" fill="#64748b" font-size="9.5" font-family="system-ui, -apple-system, sans-serif" text-anchor="middle">ANSI, progress bars, noise</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="190" y1="119" x2="232" y2="119" stroke="#475569" stroke-width="2"/>
+  <polygon points="236,119 227,114 227,124" fill="#475569"/>
+
+  <!-- Box 2: Deterministic Pipes -->
+  <rect x="238" y="48" width="214" height="142" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="345" y="72" fill="#1d4ed8" font-size="12" font-weight="700" font-family="system-ui, -apple-system, sans-serif" text-anchor="middle">Deterministic Pipes (&lt;10 ms)</text>
+  <text x="345" y="96" fill="#1e3a8a" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle">| digest   (dedup &amp; strip)</text>
+  <text x="345" y="116" fill="#1e3a8a" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle">| delta    (diff vs prev)</text>
+  <text x="345" y="136" fill="#1e3a8a" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle">| root     (first error)</text>
+  <text x="345" y="156" fill="#1e3a8a" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle">| budget N (hard cap)</text>
+  <text x="345" y="177" fill="#64748b" font-size="9.5" font-family="system-ui, -apple-system, sans-serif" text-anchor="middle">100% lossless via L2 spill</text>
+
+  <!-- Arrow 2 -> L1 (top right) -->
+  <path d="M 452 94 L 494 94" stroke="#059669" stroke-width="2" fill="none"/>
+  <polygon points="498,94 489,89 489,99" fill="#059669"/>
+
+  <!-- Arrow 2 -> L2 (bottom right) -->
+  <path d="M 452 152 L 494 152" stroke="#0f766e" stroke-width="2" stroke-dasharray="4 3" fill="none"/>
+  <polygon points="498,152 489,147 489,157" fill="#0f766e"/>
+
+  <!-- Box 3a: L1 Context -->
+  <rect x="500" y="54" width="196" height="68" rx="8" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.5"/>
+  <text x="598" y="76" fill="#047857" font-size="11.5" font-weight="700" font-family="system-ui, -apple-system, sans-serif" text-anchor="middle">L1 Working Context</text>
+  <text x="598" y="94" fill="#065f46" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle">8-line card (~220 tok)</text>
+  <text x="598" y="110" fill="#64748b" font-size="9.5" font-family="system-ui, -apple-system, sans-serif" text-anchor="middle">Clean attention, zero rot</text>
+
+  <!-- Box 3b: L2 Handle -->
+  <rect x="500" y="132" width="196" height="64" rx="8" fill="#f0fdfa" stroke="#5eead4" stroke-width="1.5"/>
+  <text x="598" y="154" fill="#0f766e" font-size="11.5" font-weight="700" font-family="system-ui, -apple-system, sans-serif" text-anchor="middle">L2 Immutable Handle</text>
+  <text x="598" y="172" fill="#115e59" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle">@out_42 (full raw log)</text>
+  <text x="598" y="187" fill="#64748b" font-size="9.5" font-family="system-ui, -apple-system, sans-serif" text-anchor="middle">inspect --grep / --lines</text>
+
+  <!-- Footer -->
+  <text x="360" y="236" fill="#64748b" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle">Dumb pipes, sharp tools: L1 stays bounded while every raw byte remains auditable on demand.</text>
+</svg>

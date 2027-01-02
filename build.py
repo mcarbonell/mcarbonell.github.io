@@ -28,6 +28,10 @@ SITE_DESC = (
     "architectures, zeroth-order optimisation, agent control and mechanistic interpretability."
 )
 
+# Optional analytics & Search Console verification (fill when ready)
+GA_MEASUREMENT_ID = ""          # e.g. "G-XXXXXXXXXX"
+GSC_VERIFICATION_TOKEN = ""     # e.g. "google-site-verification content token"
+
 KATEX_HEAD = """<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
@@ -305,6 +309,18 @@ def page_shell(
         f'<a class="nav-tab{" active" if tid == active_tab else ""}" href="{href}">{label}</a>'
         for tid, label, href in tabs
     )
+    gsc_tag = (
+        f'<meta name="google-site-verification" content="{html.escape(GSC_VERIFICATION_TOKEN, quote=True)}">\n'
+        if GSC_VERIFICATION_TOKEN
+        else ""
+    )
+    ga_tag = (
+        f"""<script async src="https://www.googletagmanager.com/gtag/js?id={html.escape(GA_MEASUREMENT_ID, quote=True)}"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','{html.escape(GA_MEASUREMENT_ID, quote=True)}');</script>\n"""
+        if GA_MEASUREMENT_ID
+        else ""
+    )
+    footer_note = "Static site" if GA_MEASUREMENT_ID else "Static, zero trackers"
     return f"""<!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -312,7 +328,7 @@ def page_shell(
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)}</title>
 <meta name="description" content="{html.escape(description, quote=True)}">
-<meta property="og:title" content="{html.escape(title, quote=True)}">
+{gsc_tag}{ga_tag}<meta property="og:title" content="{html.escape(title, quote=True)}">
 <meta property="og:description" content="{html.escape(description, quote=True)}">
 <meta property="og:type" content="{og_type}">
 <meta property="og:url" content="{html.escape(og_url, quote=True)}">
@@ -346,7 +362,7 @@ def page_shell(
 
 <footer class="site-footer">
   <div class="footer-inner">
-    <span>© {dt.date.today().year} {AUTHOR} · Static, zero trackers</span>
+    <span>© {dt.date.today().year} {AUTHOR} · {footer_note}</span>
     <div class="footer-links">
       <a href="{prefix}feed.xml">RSS</a>
       <a href="https://github.com/mcarbonell" target="_blank" rel="noopener">GitHub</a>
@@ -627,6 +643,30 @@ def build_rss(posts: list[dict]) -> str:
 """
 
 
+def build_sitemap(posts: list[dict]) -> str:
+    today = dt.date.today().isoformat()
+    urls = [
+        (f"{SITE_URL}/", today, "1.0"),
+        (f"{SITE_URL}/research/", today, "0.9"),
+        (f"{SITE_URL}/about/", today, "0.7"),
+    ]
+    for p in posts:
+        urls.append((f'{SITE_URL}/blog/{p["slug"]}/', p["date"], "0.8"))
+    entries = "\n".join(
+        f"  <url><loc>{html.escape(loc)}</loc><lastmod>{lastmod}</lastmod><priority>{prio}</priority></url>"
+        for loc, lastmod, prio in urls
+    )
+    return f"""<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+{entries}
+</urlset>
+"""
+
+
+def build_robots() -> str:
+    return f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}/sitemap.xml\n"
+
+
 def main() -> None:
     research_data = json.loads(DATA_FILE.read_text(encoding="utf-8"))
     posts = load_posts()
@@ -654,10 +694,12 @@ def main() -> None:
     about_dir.mkdir(parents=True, exist_ok=True)
     (about_dir / "index.html").write_text(build_about_page(), encoding="utf-8")
 
-    # 5. RSS feed
+    # 5. RSS feed, sitemap.xml, robots.txt
     (ROOT / "feed.xml").write_text(build_rss(posts), encoding="utf-8")
+    (ROOT / "sitemap.xml").write_text(build_sitemap(posts), encoding="utf-8")
+    (ROOT / "robots.txt").write_text(build_robots(), encoding="utf-8")
 
-    print(f"Built site: {len(posts)} post(s), research index, about page, and feed.xml.")
+    print(f"Built site: {len(posts)} post(s), research index, about page, feed.xml, sitemap.xml, and robots.txt.")
 
 
 if __name__ == "__main__":

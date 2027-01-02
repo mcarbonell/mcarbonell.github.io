@@ -55,14 +55,15 @@
   </header>
 
   <div class="prose">
-<p>Most intuition about combinatorial optimization—especially the Traveling Salesperson Problem (TSP)—is quietly shaped by <strong>edge-space local search</strong>. When people picture a local minimum in TSP, they imagine a tour where swapping 2 or 3 edges (2-opt, 3-opt) makes the route worse, and escaping requires mutating many edges at once.</p>
+<p>Most intuition about combinatorial optimization (especially the Traveling Salesperson Problem (TSP)) is quietly shaped by <strong>edge-space local search</strong>. When people picture a local minimum in TSP, they imagine a tour where swapping 2 or 3 edges (2-opt, 3-opt) makes the route worse, and escaping requires mutating many edges at once.</p>
 <p>That picture is accurate for edge-swap neighborhoods. It is much less accurate when you search in <strong>constructive decision space</strong>.</p>
 <p>This note summarizes the core ideas, empirical results, and complexity boundaries behind <a href="https://github.com/mcarbonell/k-alternatives-meta-algorithm" target="_blank" rel="noopener">k-alternatives-meta-algorithm</a>, a lightweight JavaScript/Node.js optimization framework I built for TSP, 0/1 Knapsack, and dynamic routing.</p>
 <hr>
 <h2>1. Edge space vs. decision space</h2>
 <p><strong>k-Alternatives</strong> combines <strong>Limited Discrepancy Search (LDS)</strong> with <strong>Multi-Start Construction</strong>:</p>
 <ol><li>Start from a fast greedy heuristic (Nearest Neighbor for TSP, Value/Weight ratio for Knapsack).</li><li>Allow at most $K$ rank-weighted deviations from the heuristic during construction: picking the 1st greedy choice costs $0$, the 2nd costs $1$, the 3rd costs $2$, and so on.</li><li>Repeat across starting seeds (multi-start).</li></ol>
-<p>The key difference from 2-opt is <strong>cascading reconfiguration</strong>. A single deviation ($K = 1$) taken early in construction does not change one edge—it shifts which nodes remain unvisited, causing the greedy heuristic to re-route the entire remainder of the tour automatically. A jump of distance $K = 1$ in <em>decision space</em> can cross a valley of dozens of edges in <em>edge space</em>.</p>
+<p>The key difference from 2-opt is <strong>cascading reconfiguration</strong>. A single deviation ($K = 1$) taken early in construction does not change one edge: it shifts which nodes remain unvisited, causing the greedy heuristic to re-route the entire remainder of the tour automatically. A jump of distance $K = 1$ in <em>decision space</em> can cross a valley of dozens of edges in <em>edge space</em>.</p>
+<p><img src="../../assets/k-alternatives-decision-space.svg" alt="Solution Space vs Decision Space (k-Alternatives + MTF)" loading="lazy"></p>
 <hr>
 <h2>2. Heuristic updates as zero-parameter episodic RL</h2>
 <p>In the TSP implementation (<code>tsp-solver.js</code>), whenever the search finds a strictly better tour, it calls <code>updateHeuristics(improvedRoute)</code>:</p>
@@ -85,7 +86,7 @@
 }</code></pre>
 <p>This simple rule has a strong echo of <strong>episodic reinforcement learning</strong> (and a discrete, zero-hyperparameter cousin of ant-colony pheromone reinforcement): a global episode return (total tour length) feeds back into the local decision policy (<code>localHeuristics</code>) of every state visited along the trajectory.</p>
 <p>Crucially, this changes how traps behave:</p>
-<ul><li>If an instance contains $M$ <strong>separable traps</strong> (where fixing any single trap improves the total tour), fixing trap 1 costs $K = 1$, after which <code>updateHeuristics</code> promotes that fix to rank 0 ($K = 0$). On the next pass, $K = 1$ fixes trap 2, and so on—sweeping all $M$ traps sequentially without ever increasing $K$.</li><li>Unlike Simulated Annealing or Genetic Algorithms, there are <strong>no temperatures, cooling schedules, or mutation rates</strong> to tune—only $K$.</li></ul>
+<ul><li>If an instance contains $M$ <strong>separable traps</strong> (where fixing any single trap improves the total tour), fixing trap 1 costs $K = 1$, after which <code>updateHeuristics</code> promotes that fix to rank 0 ($K = 0$). On the next pass, $K = 1$ fixes trap 2, and so on: sweeping all $M$ traps sequentially without ever increasing $K$.</li><li>Unlike Simulated Annealing or Genetic Algorithms, there are <strong>no temperatures, cooling schedules, or mutation rates</strong> to tune: only $K$.</li></ul>
 <p>If you have ever written a chess engine, this mechanism is immediately familiar: <code>localHeuristics</code> plays the role of <strong>move ordering</strong>, the rank-weighted budget $K$ behaves like <strong>Late Move Reductions (LMR)</strong> (the top move searches at full budget, while 2nd, 3rd, and 4th choices spend progressively more budget and discard bad lines fast), and <code>updateHeuristics</code> acts as the <strong>killer-move / history heuristic</strong>, promoting whichever quiet move produced a breakthrough to the front of the list for subsequent searches.</p>
 <hr>
 <h2>3. What this says (and does not say) about complexity</h2>

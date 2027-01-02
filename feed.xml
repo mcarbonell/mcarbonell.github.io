@@ -6,7 +6,7 @@
     <atom:link href="https://mcarbonell.github.io/feed.xml" rel="self" type="application/rss+xml" />
     <description>Independent AI researcher in Valencia. Classical algorithms, hardware-aware architectures, zeroth-order optimisation, agent control and mechanistic interpretability.</description>
     <language>en</language>
-    <lastBuildDate>Fri, 01 Jan 2027 16:14:05 +0000</lastBuildDate>
+    <lastBuildDate>Sat, 02 Jan 2027 11:08:27 +0000</lastBuildDate>
     <item>
       <title>The Deep Blue to Fritz Law: Why Compute Bans Don&#x27;t Hold</title>
       <link>https://mcarbonell.github.io/blog/the-deep-blue-to-fritz-law-why-compute-bans-dont-hold/</link>
@@ -40,14 +40,14 @@
       <link>https://mcarbonell.github.io/blog/the-centaur-researcher-how-i-do-independent-ai-research/</link>
       <guid>https://mcarbonell.github.io/blog/the-centaur-researcher-how-i-do-independent-ai-research/</guid>
       <pubDate>Wed, 30 Dec 2026 00:00:00 +0000</pubDate>
-      <description>How a single independent researcher can run a disciplined research loop with frontier AI models—combining human taste and cross-domain framing with agent execution, cross-model adversarial review, and falsification-first lab notebooks.</description>
+      <description>How a single independent researcher can run a disciplined research loop with frontier AI models: combining human taste and cross-domain framing with agent execution, cross-model adversarial review, and falsification-first lab notebooks.</description>
     </item>
     <item>
       <title>Executable peer review: building a scientific circuit at AI speed</title>
       <link>https://mcarbonell.github.io/blog/executable-peer-review-science-at-ai-speed/</link>
       <guid>https://mcarbonell.github.io/blog/executable-peer-review-science-at-ai-speed/</guid>
       <pubDate>Wed, 30 Dec 2026 00:00:00 +0000</pubDate>
-      <description>Traditional peer review was designed for human publication speed and suffers from gatekeeping, paywalls, and institutional insularity. As AI-assisted research accelerates, we need an open scientific circuit—not an AI-slop echo chamber, but executable review, cross-family adversarial audits, and living epistemic status tags.</description>
+      <description>Traditional peer review was designed for human publication speed and suffers from gatekeeping, paywalls, and institutional insularity. As AI-assisted research accelerates, we need an open scientific circuit, not an AI-slop echo chamber, but executable review, cross-family adversarial audits, and living epistemic status tags.</description>
     </item>
     <item>
       <title>Searching in decision space: k-Alternatives, discrete policy updates, and Ripple Insertion</title>
@@ -61,7 +61,7 @@
       <link>https://mcarbonell.github.io/blog/language-as-the-serialization-bus-of-consciousness/</link>
       <guid>https://mcarbonell.github.io/blog/language-as-the-serialization-bus-of-consciousness/</guid>
       <pubDate>Tue, 29 Dec 2026 00:00:00 +0000</pubDate>
-      <description>Human language is not superficial syntax—it is a privileged 1D serialization bus of the Global Workspace (W). Why predicting flexible discourse motivates testing for workspace analogues (like Anthropic&#x27;s J-space), and where the &quot;simulated calculator&quot; analogy stops.</description>
+      <description>Human language is not superficial syntax: it is a privileged 1D serialization bus of the Global Workspace (W). Why predicting flexible discourse motivates testing for workspace analogues (like Anthropic&#x27;s J-space), and where the &quot;simulated calculator&quot; analogy stops.</description>
     </item>
     <item>
       <title>Rain, rivers, and stratified vulnerability: why AI doesn&#x27;t &quot;want to live&quot; like a mammal</title>
@@ -75,14 +75,14 @@
       <link>https://mcarbonell.github.io/blog/inverse-phylogeny-why-ai-built-the-mind-upside-down/</link>
       <guid>https://mcarbonell.github.io/blog/inverse-phylogeny-why-ai-built-the-mind-upside-down/</guid>
       <pubDate>Mon, 28 Dec 2026 00:00:00 +0000</pubDate>
-      <description>Evolution built minds bottom-up—starting with first-person viability (V_1p) and ending with language. AI built them top-down—starting with language and third-person modeling (V_3p), leaving V_1p and an operational plant for last.</description>
+      <description>Evolution built minds bottom-up (starting with first-person viability (V_1p) and ending with language. AI built them top-down) starting with language and third-person modeling (V_3p), leaving V_1p and an operational plant for last.</description>
     </item>
     <item>
       <title>Starting a public lab notebook: from classical algorithms to modern AI</title>
       <link>https://mcarbonell.github.io/blog/research-log-classical-algorithms-to-modern-ai/</link>
       <guid>https://mcarbonell.github.io/blog/research-log-classical-algorithms-to-modern-ai/</guid>
       <pubDate>Sun, 27 Dec 2026 00:00:00 +0000</pubDate>
-      <description>Why I am turning this site into a working research notebook — bringing 30 years of chess engines, heuristic search, and low-level engineering to architectures, optimisation, agent control, and interpretability.</description>
+      <description>Why I am turning this site into a working research notebook: bringing 30 years of chess engines, heuristic search, and low-level engineering to architectures, optimisation, agent control, and interpretability.</description>
     </item>
   </channel>
 </rss>
