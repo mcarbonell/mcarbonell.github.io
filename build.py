@@ -267,6 +267,10 @@ def load_posts() -> list[dict]:
         title = meta.get("title", slug.replace("-", " ").title())
         summary = meta.get("summary", "")
         tags = parse_tags(meta.get("tags", ""))
+        kind = meta.get("kind", "essay").strip().lower()
+        if kind not in ("essay", "log"):
+            kind = "essay"
+        url_base = "lab" if kind == "log" else "blog"
         words = len(re.findall(r"\w+", body))
         read_min = max(1, math.ceil(words / 220))
         has_math = meta.get("math", "").lower() == "true" or ("$" in body)
@@ -278,6 +282,8 @@ def load_posts() -> list[dict]:
                 "slug": slug,
                 "summary": summary,
                 "tags": tags,
+                "kind": kind,
+                "url_base": url_base,
                 "read_min": read_min,
                 "has_math": has_math,
                 "html": render_markdown(body),
@@ -301,9 +307,10 @@ def page_shell(
     extra_head: str = "",
 ) -> str:
     tabs = [
-        ("blog", "01/blog", prefix if prefix else "./"),
-        ("research", "02/research", f"{prefix}research/"),
-        ("about", "03/about", f"{prefix}about/"),
+        ("blog", "01/essays", prefix if prefix else "./"),
+        ("lab", "02/lab-log", f"{prefix}lab/"),
+        ("research", "03/research", f"{prefix}research/"),
+        ("about", "04/about", f"{prefix}about/"),
     ]
     nav_html = "\n        ".join(
         f'<a class="nav-tab{" active" if tid == active_tab else ""}" href="{href}">{label}</a>'
@@ -375,9 +382,9 @@ def page_shell(
 """
 
 
-def build_blog_index(posts: list[dict], research_data: dict) -> str:
+def build_blog_index(essays: list[dict], lab_logs: list[dict], research_data: dict) -> str:
     all_tags: list[str] = []
-    for p in posts:
+    for p in essays:
         for t in p["tags"]:
             tl = t.lower()
             if tl not in all_tags:
@@ -390,7 +397,7 @@ def build_blog_index(posts: list[dict], research_data: dict) -> str:
         )
 
     rows: list[str] = []
-    for p in posts:
+    for p in essays:
         tag_slugs = ",".join(t.lower() for t in p["tags"])
         primary_tag = p["tags"][0].lower()
         rows.append(
@@ -406,7 +413,32 @@ def build_blog_index(posts: list[dict], research_data: dict) -> str:
         )
 
     if not rows:
-        rows.append('  <div class="post-row"><div class="post-body"><p class="post-summary">No posts published yet.</p></div></div>')
+        rows.append('  <div class="post-row"><div class="post-body"><p class="post-summary">No essays published yet.</p></div></div>')
+
+    recent_lab_html = ""
+    if lab_logs:
+        lab_rows: list[str] = []
+        for p in lab_logs[:3]:
+            primary_tag = p["tags"][0].lower()
+            lab_rows.append(
+                f"""  <article class="post-row">
+    <div class="post-date">{html.escape(p["date"])}</div>
+    <div class="post-tag">[log/{html.escape(primary_tag)}]</div>
+    <div class="post-body">
+      <h2><a href="lab/{html.escape(p["slug"])}/">{html.escape(p["title"])}</a></h2>
+      <p class="post-summary">{html.escape(p["summary"])}</p>
+      <div class="post-meta-line">{p["read_min"]} min read · lab log</div>
+    </div>
+  </article>"""
+            )
+        recent_lab_html = f"""
+<section class="notebook-list" style="margin-top: 2.5rem;" aria-label="Recent lab log entries">
+  <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:0.75rem;">
+    <h2 class="group-title" style="margin:0;">Recent Lab Log</h2>
+    <a class="back-link" style="margin:0;" href="lab/">all lab notes ({len(lab_logs)}) →</a>
+  </div>
+{chr(10).join(lab_rows)}
+</section>"""
 
     focus = html.escape(research_data.get("focus", ""))
     repo_count = research_data.get("repo_count", 44)
@@ -416,13 +448,13 @@ def build_blog_index(posts: list[dict], research_data: dict) -> str:
   <div class="status-meta">Valencia, ES · {repo_count} public repos</div>
 </div>
 
-<div class="filter-bar" role="group" aria-label="Filter posts by tag">
+<div class="filter-bar" role="group" aria-label="Filter essays by tag">
   {"".join(filter_buttons)}
 </div>
 
-<section class="notebook-list" aria-label="Research blog posts">
+<section class="notebook-list" aria-label="Research essays">
 {chr(10).join(rows)}
-</section>"""
+</section>{recent_lab_html}"""
 
     return page_shell(
         title=f"{AUTHOR} — {SITE_TITLE}",
@@ -434,8 +466,70 @@ def build_blog_index(posts: list[dict], research_data: dict) -> str:
     )
 
 
+def build_lab_index(lab_logs: list[dict]) -> str:
+    all_tags: list[str] = []
+    for p in lab_logs:
+        for t in p["tags"]:
+            tl = t.lower()
+            if tl not in all_tags:
+                all_tags.append(tl)
+
+    filter_buttons = ['<button class="filter-btn active" type="button" data-filter-tag="all">all</button>']
+    for t in all_tags:
+        filter_buttons.append(
+            f'<button class="filter-btn" type="button" data-filter-tag="{html.escape(t, quote=True)}">{html.escape(t)}</button>'
+        )
+
+    rows: list[str] = []
+    for p in lab_logs:
+        tag_slugs = ",".join(t.lower() for t in p["tags"])
+        primary_tag = p["tags"][0].lower()
+        rows.append(
+            f"""  <article class="post-row" data-post-tags="{html.escape(tag_slugs, quote=True)}">
+    <div class="post-date">{html.escape(p["date"])}</div>
+    <div class="post-tag">[log/{html.escape(primary_tag)}]</div>
+    <div class="post-body">
+      <h2><a href="{html.escape(p["slug"])}/">{html.escape(p["title"])}</a></h2>
+      <p class="post-summary">{html.escape(p["summary"])}</p>
+      <div class="post-meta-line">{p["read_min"]} min read · {", ".join(html.escape(t) for t in p["tags"])}</div>
+    </div>
+  </article>"""
+        )
+
+    if not rows:
+        rows.append('  <div class="post-row"><div class="post-body"><p class="post-summary">No lab notes published yet.</p></div></div>')
+
+    body = f"""<header class="page-head">
+  <h1>Lab Log</h1>
+  <p>Timestamped experimental notes, GPU ablations, quick prototypes, and honest negative results. For longer timeless pieces, see <a href="../">01/essays</a>.</p>
+</header>
+
+<div class="filter-bar" role="group" aria-label="Filter lab log entries by tag">
+  {"".join(filter_buttons)}
+</div>
+
+<section class="notebook-list" aria-label="Lab log entries">
+{chr(10).join(rows)}
+</section>"""
+
+    return page_shell(
+        title=f"Lab Log — {SITE_TITLE}",
+        description="Timestamped AI research lab log, GPU ablations, and experimental notes by Mario Raúl Carbonell Martínez.",
+        active_tab="lab",
+        prefix="../",
+        body_html=body,
+        og_url=f"{SITE_URL}/lab/",
+    )
+
+
 def build_post_page(post: dict, prev_post: dict | None, next_post: dict | None) -> str:
     tags_str = " · ".join(f"[{html.escape(t.lower())}]" for t in post["tags"])
+    is_log = post["kind"] == "log"
+    back_href = "../" if is_log else "../../"
+    back_label = "← back to 02/lab-log" if is_log else "← back to 01/essays"
+    active_tab = "lab" if is_log else "blog"
+    url_base = post["url_base"]
+
     prev_html = (
         f'<a href="../{html.escape(prev_post["slug"])}/">← {html.escape(prev_post["title"])}</a>'
         if prev_post
@@ -447,7 +541,7 @@ def build_post_page(post: dict, prev_post: dict | None, next_post: dict | None) 
         else "<span></span>"
     )
 
-    body = f"""<a class="back-link" href="../../">← back to 01/blog</a>
+    body = f"""<a class="back-link" href="{back_href}">{back_label}</a>
 
 <article>
   <header class="article-header">
@@ -475,11 +569,11 @@ def build_post_page(post: dict, prev_post: dict | None, next_post: dict | None) 
     return page_shell(
         title=f'{post["title"]} — {SITE_TITLE}',
         description=post["summary"] or SITE_DESC,
-        active_tab="blog",
+        active_tab=active_tab,
         prefix="../../",
         body_html=body,
         og_type="article",
-        og_url=f'{SITE_URL}/blog/{post["slug"]}/',
+        og_url=f'{SITE_URL}/{url_base}/{post["slug"]}/',
         extra_head=KATEX_HEAD if post["has_math"] else "",
     )
 
@@ -616,7 +710,7 @@ def build_rss(posts: list[dict]) -> str:
         except ValueError:
             d = dt.datetime.now(dt.timezone.utc)
         pub_date = email.utils.format_datetime(d)
-        link = f'{SITE_URL}/blog/{p["slug"]}/'
+        link = f'{SITE_URL}/{p["url_base"]}/{p["slug"]}/'
         items.append(
             f"""    <item>
       <title>{html.escape(p["title"])}</title>
@@ -647,11 +741,12 @@ def build_sitemap(posts: list[dict]) -> str:
     today = dt.date.today().isoformat()
     urls = [
         (f"{SITE_URL}/", today, "1.0"),
+        (f"{SITE_URL}/lab/", today, "0.9"),
         (f"{SITE_URL}/research/", today, "0.9"),
         (f"{SITE_URL}/about/", today, "0.7"),
     ]
     for p in posts:
-        urls.append((f'{SITE_URL}/blog/{p["slug"]}/', p["date"], "0.8"))
+        urls.append((f'{SITE_URL}/{p["url_base"]}/{p["slug"]}/', p["date"], "0.8"))
     entries = "\n".join(
         f"  <url><loc>{html.escape(loc)}</loc><lastmod>{lastmod}</lastmod><priority>{prio}</priority></url>"
         for loc, lastmod, prio in urls
@@ -670,36 +765,47 @@ def build_robots() -> str:
 def main() -> None:
     research_data = json.loads(DATA_FILE.read_text(encoding="utf-8"))
     posts = load_posts()
+    essays = [p for p in posts if p["kind"] == "essay"]
+    lab_logs = [p for p in posts if p["kind"] == "log"]
 
-    # 1. Home page (01/blog)
-    (ROOT / "index.html").write_text(build_blog_index(posts, research_data), encoding="utf-8")
+    # 1. Home page (01/essays)
+    (ROOT / "index.html").write_text(build_blog_index(essays, lab_logs, research_data), encoding="utf-8")
 
-    # 2. Individual blog posts
-    for idx, post in enumerate(posts):
-        post_dir = ROOT / "blog" / post["slug"]
-        post_dir.mkdir(parents=True, exist_ok=True)
-        prev_post = posts[idx + 1] if idx + 1 < len(posts) else None
-        next_post = posts[idx - 1] if idx > 0 else None
-        (post_dir / "index.html").write_text(
-            build_post_page(post, prev_post, next_post), encoding="utf-8"
-        )
+    # 2. Lab Log index (02/lab-log)
+    lab_dir = ROOT / "lab"
+    lab_dir.mkdir(parents=True, exist_ok=True)
+    (lab_dir / "index.html").write_text(build_lab_index(lab_logs), encoding="utf-8")
 
-    # 3. Research page (02/research)
+    # 3. Individual essays and lab log entries
+    for group in (essays, lab_logs):
+        for idx, post in enumerate(group):
+            post_dir = ROOT / post["url_base"] / post["slug"]
+            post_dir.mkdir(parents=True, exist_ok=True)
+            prev_post = group[idx + 1] if idx + 1 < len(group) else None
+            next_post = group[idx - 1] if idx > 0 else None
+            (post_dir / "index.html").write_text(
+                build_post_page(post, prev_post, next_post), encoding="utf-8"
+            )
+
+    # 4. Research page (03/research)
     research_dir = ROOT / "research"
     research_dir.mkdir(parents=True, exist_ok=True)
     (research_dir / "index.html").write_text(build_research_page(research_data), encoding="utf-8")
 
-    # 4. About page (03/about)
+    # 5. About page (04/about)
     about_dir = ROOT / "about"
     about_dir.mkdir(parents=True, exist_ok=True)
     (about_dir / "index.html").write_text(build_about_page(), encoding="utf-8")
 
-    # 5. RSS feed, sitemap.xml, robots.txt
+    # 6. RSS feed, sitemap.xml, robots.txt
     (ROOT / "feed.xml").write_text(build_rss(posts), encoding="utf-8")
     (ROOT / "sitemap.xml").write_text(build_sitemap(posts), encoding="utf-8")
     (ROOT / "robots.txt").write_text(build_robots(), encoding="utf-8")
 
-    print(f"Built site: {len(posts)} post(s), research index, about page, feed.xml, sitemap.xml, and robots.txt.")
+    print(
+        f"Built site: {len(essays)} essay(s), {len(lab_logs)} lab log(s), "
+        f"research index, about page, feed.xml, sitemap.xml, and robots.txt."
+    )
 
 
 if __name__ == "__main__":

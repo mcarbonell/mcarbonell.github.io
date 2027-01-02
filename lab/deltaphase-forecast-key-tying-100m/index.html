@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab Note: Forecast Key Tying ($k_t = q_{t-1}$) in Complex-Phase DeltaPhase on 100M FineWeb-Edu Tokens — mcarbonell.lab</title>
+<meta name="description" content="Testing Forecast key tying (arXiv:2612.46228) inside DeltaPhase on $S^1$: 100% 3-seed MQAR, and 99.05 vs 106.74 val PPL on a paired 100M-token FineWeb-Edu A100 run with 12.3% fewer non-embedding parameters.">
+<meta name="google-site-verification" content="DtvA4NK-ix8F1ScNKET9KN4hoJCULSHAsAL4CtKii3A">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WPV77VV2"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());</script>
+<meta property="og:title" content="Lab Note: Forecast Key Tying ($k_t = q_{t-1}$) in Complex-Phase DeltaPhase on 100M FineWeb-Edu Tokens — mcarbonell.lab">
+<meta property="og:description" content="Testing Forecast key tying (arXiv:2612.46228) inside DeltaPhase on $S^1$: 100% 3-seed MQAR, and 99.05 vs 106.74 val PPL on a paired 100M-token FineWeb-Edu A100 run with 12.3% fewer non-embedding parameters.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://mcarbonell.github.io/lab/deltaphase-forecast-key-tying-100m/">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="mcarbonell.lab RSS" href="../../feed.xml">
+<link rel="stylesheet" href="../../styles.css">
+<script src="../../theme.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="../../">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span class="brand-name">mcarbonell.lab</span>
+      <span class="brand-sub">// independent AI research</span>
+    </a>
+    <nav class="nav-tabs" aria-label="Primary">
+        <a class="nav-tab" href="../../">01/essays</a>
+        <a class="nav-tab active" href="../../lab/">02/lab-log</a>
+        <a class="nav-tab" href="../../research/">03/research</a>
+        <a class="nav-tab" href="../../about/">04/about</a>
+      <span class="nav-sep" aria-hidden="true"></span>
+      <a class="nav-tab" href="https://github.com/mcarbonell" target="_blank" rel="noopener">github ↗</a>
+      <a class="nav-tab" href="../../feed.xml">rss</a>
+      <button id="theme-toggle" class="theme-btn" type="button" aria-label="Toggle theme">☾</button>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+<a class="back-link" href="../">← back to 02/lab-log</a>
+
+<article>
+  <header class="article-header">
+    <div class="article-meta">
+      <span>2027-01-02</span>
+      <span>·</span>
+      <span>3 min read</span>
+      <span>·</span>
+      <span class="tag-accent">[architectures] · [linear-attention] · [deltaphase]</span>
+    </div>
+    <h1>Lab Note: Forecast Key Tying ($k_t = q_{t-1}$) in Complex-Phase DeltaPhase on 100M FineWeb-Edu Tokens</h1>
+    <p class="article-lead">Testing Forecast key tying (arXiv:2612.46228) inside DeltaPhase on $S^1$: 100% 3-seed MQAR, and 99.05 vs 106.74 val PPL on a paired 100M-token FineWeb-Edu A100 run with 12.3% fewer non-embedding parameters.</p>
+  </header>
+
+  <div class="prose">
+<p>Today I tested an idea from the recent <em>Forecast: Today&#x27;s Query Is Tomorrow&#x27;s Key</em> paper (<code>arXiv:2612.46228</code>) inside <a href="https://github.com/mcarbonell/delta-phase" target="_blank" rel="noopener">DeltaPhase</a>, my $O(1)$-state complex-phase ($S^1$) delta-rule architecture.</p>
+<h2>Why It Fits $S^1$ Naturally</h2>
+<p>In standard delta-rule models (DeltaNet, Gated DeltaNet, and standard DeltaPhase), the write key $k_t = W_K x_t$ is projected from the arriving token $x_t$. Forecast points out that this lets the model pick a write key whose stored value already matches $v_t$, driving the delta residual $v_t - M_{t-1} k_t$ toward zero even when yesterday&#x27;s query $q_{t-1}$ missed the incoming token.</p>
+<p>Tying tomorrow&#x27;s write key to today&#x27;s query ($k_t = q_{t-1}$) turns the delta update into a Kalman-style innovation step and drops the entire $W_K$ projection ($D^2 + D$ fewer parameters per layer).</p>
+<p>In DeltaPhase, keys and queries are unit phasors on $S^1$ and readout depends on $\operatorname{Re}(K^\dagger Q) = \cos(\theta_k - \theta_q)$. Setting $\theta_k(t) = \theta_q(t-1)$ enforces exact phase coherence ($\Delta\theta = 0$) between the failing readout and the corrective write by construction, without waiting for gradient descent to align separate $W_K$ and $W_Q$ phase frames.</p>
+<h2>Step 1: Exact Equivalence &amp; 3-Seed MQAR (CPU)</h2>
+<p>First, I added <code>forecast_key_tying=True</code> to <code>DeltaPhaseConfig</code> and verified that the parallel chunkwise forward matches step-by-step streaming within <code>&lt; 1e-10</code> in FP64 (<code>tests/test_forecast_key_tying.py</code>, 11/11 tests passing).</p>
+<p>On 3-seed Zoology-style MQAR (<code>d=64</code>, <code>L=64</code>, 8 KV pairs, 2 layers, 300 steps):</p>
+<table><thead><tr><th>Variant</th><th>Params</th><th>Mean MQAR Acc (3 seeds)</th><th>Mean Eval Loss</th></tr></thead><tbody><tr><td>Standard DeltaPhase (separate $W_K$)</td><td>58,894</td><td>84.73%</td><td>0.5833</td></tr><tr><td><strong>DeltaPhase + Forecast ($k_t = q_{t-1}$)</strong></td><td><strong>50,574 (-14%)</strong></td><td><strong>100.00% (3/3 seeds)</strong></td><td><strong>0.0074 (79x lower)</strong></td></tr></tbody></table>
+<p><strong>Honest caveat:</strong> Zoology MQAR puts key-value pairs at adjacent steps (<code>Key_{t-1} -&gt; Value_t</code>), which structurally favors a 1-step shift $k_t = q_{t-1}$. MQAR alone was not enough to claim a real language-modeling gain.</p>
+<h2>Step 2: Paired FineWeb-Edu LM Ablations on 2x A100 (30M &amp; 100M Tokens)</h2>
+<p>To test real natural language modeling with zero synthetic adjacency bias, I ran strictly paired ablations on Modal (<code>2x NVIDIA A100-SXM4-40GB</code>) via <code>scripts/modal_fineweb_forecast.py</code>. Both arms consumed the exact same pre-tokenized GPT-2 BPE shard from <code>HuggingFaceFW/fineweb-edu</code> (<code>sample-10BT</code>), <code>dim=512</code>, <code>12</code> layers, <code>8</code> heads, <code>seq_len=512</code>, <code>bfloat16</code>, <code>seed=42</code>, evaluated on the same <code>262,144</code> held-out validation tokens.</p>
+<table><thead><tr><th>Scale</th><th>Variant</th><th>Total Params</th><th>Non-Emb Params</th><th>Val Loss</th><th><strong>Val PPL</strong></th><th>Delta</th></tr></thead><tbody><tr><td><strong>30M tokens</strong></td><td>Standard DeltaPhase</td><td>51.33M</td><td>25.60M</td><td>5.4857</td><td>241.21</td><td>baseline</td></tr><tr><td><strong>30M tokens</strong></td><td><strong>DeltaPhase + Forecast</strong></td><td><strong>48.18M</strong></td><td><strong>22.45M (-12.3%)</strong></td><td><strong>5.4026</strong></td><td><strong>221.98</strong></td><td><strong>-0.0831 nats (-8.0% PPL)</strong></td></tr><tr><td><strong>100M tokens</strong></td><td>Standard DeltaPhase</td><td>51.33M</td><td>25.60M</td><td>4.6704</td><td>106.74</td><td>baseline</td></tr><tr><td><strong>100M tokens</strong></td><td><strong>DeltaPhase + Forecast</strong></td><td><strong>48.18M</strong></td><td><strong>22.45M (-12.3%)</strong></td><td><strong>4.5957</strong></td><td><strong>99.05</strong></td><td><strong>-0.0747 nats (-7.2% PPL)</strong></td></tr></tbody></table>
+<p>At 100M tokens, <code>DeltaPhase + Forecast</code> stays ahead at every single checkpoint from 10M to 100M tokens, breaks below 100 perplexity, and matches Standard&#x27;s final 100M-token loss (<code>4.6704</code>) by ~75M tokens (~25% fewer tokens) with 12.3% fewer non-embedding parameters.</p>
+<h2>What Is Still Missing</h2>
+<p>Both GPU runs are single-seed (<code>seed=42</code>) at ~50M scale. Next steps for this line are a parameter-matched Forecast variant (reinvesting the 3.15M saved parameters) and a direct comparison against real-valued <code>Gated DeltaNet + Forecast</code> on the same cached shard.</p>
+<p>Full logs and scripts: <a href="https://github.com/mcarbonell/delta-phase/blob/main/docs/findings_forecast_key_tying_ablation.md" target="_blank" rel="noopener">findings_forecast_key_tying_ablation.md</a>.</p>
+<hr>
+<p><em>Note: Experimental code, analysis, and editing for this lab note were assisted by LLMs (Gemini, Claude).</em></p>
+  </div>
+
+  <nav class="post-nav" aria-label="Post navigation">
+    <a href="../asymmetric-ngram-dark-knowledge/">← Lab Note: Asymmetric N-Gram Dark Knowledge Cuts 27% of Pre-Training Tokens on FineWeb-Edu</a>
+    <span></span>
+  </nav>
+</article>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <span>© 2027 Mario Raúl Carbonell Martínez · Static site</span>
+    <div class="footer-links">
+      <a href="../../feed.xml">RSS</a>
+      <a href="https://github.com/mcarbonell" target="_blank" rel="noopener">GitHub</a>
+      <a href="mailto:marioraulcarbonell@gmail.com">Email</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

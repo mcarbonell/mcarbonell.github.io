@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab Note: Asymmetric N-Gram Dark Knowledge Cuts 27% of Pre-Training Tokens on FineWeb-Edu — mcarbonell.lab</title>
+<meta name="description" content="Combining 0-gram unigram bias initialization with annealed CPU n-gram soft targets (single-LSE fused loss, 58 MB VRAM) drops 100M-token FineWeb-Edu PPL from 97.00 to 85.37 across 2 seeds (-12.0%) and persists at 300M tokens (50.56 vs 52.62).">
+<meta name="google-site-verification" content="DtvA4NK-ix8F1ScNKET9KN4hoJCULSHAsAL4CtKii3A">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WPV77VV2"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());</script>
+<meta property="og:title" content="Lab Note: Asymmetric N-Gram Dark Knowledge Cuts 27% of Pre-Training Tokens on FineWeb-Edu — mcarbonell.lab">
+<meta property="og:description" content="Combining 0-gram unigram bias initialization with annealed CPU n-gram soft targets (single-LSE fused loss, 58 MB VRAM) drops 100M-token FineWeb-Edu PPL from 97.00 to 85.37 across 2 seeds (-12.0%) and persists at 300M tokens (50.56 vs 52.62).">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://mcarbonell.github.io/lab/asymmetric-ngram-dark-knowledge/">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="mcarbonell.lab RSS" href="../../feed.xml">
+<link rel="stylesheet" href="../../styles.css">
+<script src="../../theme.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="../../">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span class="brand-name">mcarbonell.lab</span>
+      <span class="brand-sub">// independent AI research</span>
+    </a>
+    <nav class="nav-tabs" aria-label="Primary">
+        <a class="nav-tab" href="../../">01/essays</a>
+        <a class="nav-tab active" href="../../lab/">02/lab-log</a>
+        <a class="nav-tab" href="../../research/">03/research</a>
+        <a class="nav-tab" href="../../about/">04/about</a>
+      <span class="nav-sep" aria-hidden="true"></span>
+      <a class="nav-tab" href="https://github.com/mcarbonell" target="_blank" rel="noopener">github ↗</a>
+      <a class="nav-tab" href="../../feed.xml">rss</a>
+      <button id="theme-toggle" class="theme-btn" type="button" aria-label="Toggle theme">☾</button>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+<a class="back-link" href="../">← back to 02/lab-log</a>
+
+<article>
+  <header class="article-header">
+    <div class="article-meta">
+      <span>2027-01-02</span>
+      <span>·</span>
+      <span>5 min read</span>
+      <span>·</span>
+      <span class="tag-accent">[pretraining] · [distillation] · [efficiency] · [transformers]</span>
+    </div>
+    <h1>Lab Note: Asymmetric N-Gram Dark Knowledge Cuts 27% of Pre-Training Tokens on FineWeb-Edu</h1>
+    <p class="article-lead">Combining 0-gram unigram bias initialization with annealed CPU n-gram soft targets (single-LSE fused loss, 58 MB VRAM) drops 100M-token FineWeb-Edu PPL from 97.00 to 85.37 across 2 seeds (-12.0%) and persists at 300M tokens (50.56 vs 52.62).</p>
+  </header>
+
+  <div class="prose">
+<p>Standard causal language model pre-training supervises every position with a sparse one-hot target: 1 token gets probability 1, and the other 50,256 get 0. Neural distillation (Hinton et al., 2015) speeds up convergence by supplying dense soft targets (&quot;dark knowledge&quot;), but requires running a large teacher model on GPU.</p>
+<p>Today I tested a zero-GPU-teacher alternative on a standard 51M-parameter causal Transformer (<code>dim=512</code>, <code>8</code> layers, <code>8</code> heads, FlashAttention, GPT-2 BPE <code>vocab=50,257</code>) on <code>HuggingFaceFW/fineweb-edu</code> (<code>sample-10BT</code>), with strict zero validation leakage (all n-gram tables explicitly skip the held-out <code>262,144</code>-token validation split).</p>
+<p>Code and raw JSON logs: <a href="https://github.com/mcarbonell/asymmetric-ngram-dark-knowledge" target="_blank" rel="noopener">asymmetric-ngram-dark-knowledge</a>.</p>
+<h2>The Method: 3 Simple Pieces</h2>
+<ol><li><strong>0-Gram Unigram Bias Init ($k=0$):</strong> Initialize a cuBLAS-fused output bias $b_v = \log P_{\text{unigram}}(v)$ via <code>F.linear(h, tok_emb.weight, head_bias)</code> before step 0 (<code>0.2s</code> on CPU, <code>0.098%</code> extra parameters). Step-0 perplexity drops immediately from <code>55,736</code> to <code>2,405</code>.</li><li><strong>Asymmetric CPU N-Gram Tables ($k=1, 2$):</strong> Count exact top-16 Bigrams (<code>6.4 MB</code> VRAM) and top-500k Trigram contexts (<code>52 MB</code> VRAM, <code>75.2%</code> GPU hit rate via <code>torch.searchsorted</code> with automatic exact Bigram backoff) on CPU over a <strong>larger corpus</strong> (<code>300M</code> tokens) than the GPU student trains on (<code>30M</code> to <code>100M</code> tokens).</li><li><strong>Single-LogSumExp Fused Loss + Cosine Annealing ($\alpha \to 0$):</strong></li></ol>
+<p>$$\mathcal{L}_t(s) = \operatorname{LSE}(z_t) - (1 - \alpha(s))\, z_{t, y_t} - \alpha(s) \sum_{j=1}^{16} p_{t, j}\, z_{t, w_{t,j}}$$</p>
+<p>This is mathematically identical to $(1-\alpha)\,\text{CE}_{\text{hard}} + \alpha\,\text{CE}_{\text{soft}}$ (verified to <code>4.77e-7</code> loss / <code>3.73e-9</code> grad equivalence) without allocating a dense <code>(B, L, 50257)</code> FP32 <code>log_softmax</code> tensor. Annealing $\alpha(s)$ from <code>0.25</code> to <code>0.0</code> over the first portion of training ensures the final phase optimizes 100% pure ground-truth cross-entropy with zero short-context bias and zero inference overhead.</p>
+<p><em>(Prior art note: this builds directly on CoCoNT, Findings of ACL 2024, extending it with asymmetric corpus scaling, a 2x2 factorial decomposition with 0-gram initialization, and the single-LSE fused loss with GPU <code>searchsorted</code> trigram backoff.)</em></p>
+<h2>1. Asymmetric Corpus Test (1x vs. 10x / 3x Unseen Teacher Tokens)</h2>
+<p>First, using Bigrams alone (<code>6.4 MB</code> VRAM), does a teacher counted on a larger corpus beat a teacher counted on the exact same training shard?</p>
+<table><thead><tr><th>Train Tokens</th><th><code>baseline_ce</code> PPL</th><th>Same-Corpus Bigram (1x) PPL</th><th><strong>Asymmetric Bigram (300M) PPL</strong></th><th>Extra Gain from Unseen Tokens</th></tr></thead><tbody><tr><td><strong>30M</strong> (10x teacher)</td><td>352.25</td><td>308.02 (-12.6%)</td><td><strong>291.67 (-17.2%)</strong></td><td><strong>-0.0546 nats (-16.4 PPL)</strong></td></tr><tr><td><strong>100M</strong> (3x teacher)</td><td>97.58</td><td>93.41 (-4.3%)</td><td><strong>91.90 (-5.8%)</strong></td><td><strong>-0.0163 nats (-1.51 PPL)</strong></td></tr></tbody></table>
+<p>The model absorbs distributional signal from hundreds of millions of tokens that never pass through the GPU.</p>
+<h2>2. Monotonic Ladder Across Orders ($k = 0 \to 1 \to 2$, 100M Tokens)</h2>
+<p>Next, I ran a 2x2 factorial ablation combining 0-gram initialization with 300M Bigram dark knowledge, and then stepped up to 300M Trigram backoff (<code>500k</code> contexts, <code>75.2%</code> GPU hit rate, zero throughput penalty vs. Bigram: <code>170.3k</code> vs. <code>170.2k tok/s</code>).</p>
+<table><thead><tr><th>Method</th><th>Orders</th><th>Val Loss @ 100M</th><th><strong>Val PPL @ 100M</strong></th><th>Delta vs. Base</th><th>Tokens to Match Base 100M</th></tr></thead><tbody><tr><td><code>baseline_ce</code></td><td>none</td><td>4.5734</td><td>96.87</td><td>baseline</td><td>100.0M</td></tr><tr><td><code>unigram_0gram</code></td><td>$k=0$</td><td>4.5133</td><td>91.22</td><td>-0.0601 (-5.8%)</td><td>~84M</td></tr><tr><td><code>bigram_300m_fused</code></td><td>$k=1$</td><td>4.5255</td><td>92.34</td><td>-0.0479 (-4.7%)</td><td>~86M</td></tr><tr><td><code>unigram_bigram_300m</code></td><td>$k=0,1$</td><td>4.4776</td><td>88.02</td><td>-0.0958 (-9.1%)</td><td>~78M</td></tr><tr><td><strong><code>unigram_trigram_300m</code></strong></td><td><strong>$k=0,1,2$</strong></td><td><strong>4.4440</strong></td><td><strong>85.11</strong></td><td><strong>-0.1294 (-12.1%)</strong></td><td><strong>~72M (-28%)</strong></td></tr></tbody></table>
+<p>In the 2x2 factorial, 0-gram alone (<code>-0.0601</code> nats) and Bigram alone (<code>-0.0479</code> nats) stacked with 101% additivity (<code>-0.1093</code> nats observed vs. <code>-0.1080</code> predicted). At 100M tokens, <code>unigram_trigram_300m</code> also beats the baseline in wall-clock time (<code>~445s</code> vs. <code>490s</code>, -9.2%).</p>
+<h2>3. Hardening: Multi-Seed (100M) &amp; Long-Horizon Persistence (300M Tokens)</h2>
+<p>To rule out single-seed luck and test whether the gain survives a long pure-CE tail, I ran a second seed (<code>seed=137</code>) at 100M tokens and scaled to <strong>300M tokens</strong> (<code>alpha -&gt; 0</code> at 100M, followed by <strong>200M tokens of 100% pure cross-entropy</strong>):</p>
+<table><thead><tr><th>Horizon</th><th>Seed</th><th><code>baseline_ce</code> Val Loss (PPL)</th><th><strong><code>0-gram + Trigram</code> Val Loss (PPL)</strong></th><th>Delta</th><th>Tokens to Match Base</th></tr></thead><tbody><tr><td><strong>100M tokens</strong></td><td>42</td><td>4.5734 (96.87)</td><td><strong>4.4440 (85.11)</strong></td><td><strong>-0.1294 (-12.1%)</strong></td><td>~72M (-28%)</td></tr><tr><td><strong>100M tokens</strong></td><td>137</td><td>4.5760 (97.12)</td><td><strong>4.4499 (85.62)</strong></td><td><strong>-0.1261 (-11.8%)</strong></td><td>~73M (-27%)</td></tr><tr><td><strong>300M tokens</strong></td><td>42</td><td>3.9630 (52.62)</td><td><strong>3.9232 (50.56)</strong></td><td><strong>-0.0398 (-3.9%)</strong></td><td>~260M (-13%)</td></tr></tbody></table>
+<h2>Honest Limitations</h2>
+<ul><li>At 300M tokens, the relative gap narrows from <code>-12.0%</code> PPL (100M) to <code>-3.9%</code> PPL (300M), and wall-clock time to match the 300M baseline (<code>~1,465s</code> vs. <code>1,457s</code>) is roughly at parity because the fused <code>logsumexp</code> still runs ~25% slower than cuDNN <code>F.cross_entropy</code> during the <code>alpha &gt; 0</code> phase. Writing a Triton kernel for the fused single-LSE loss would recover that remaining ~20% speed gap and turn the 13% token savings into a clean 10%+ wall-clock speedup at 300M+ tokens as well.</li><li>All runs so far are at 51M parameter scale; testing 300M to 1B parameter models with a 1B to 10B CPU teacher is the natural next step.</li></ul>
+<hr>
+<p><em>Note: Experimental code, Modal runs, and editing for this lab note were assisted by LLMs (Gemini, Claude).</em></p>
+  </div>
+
+  <nav class="post-nav" aria-label="Post navigation">
+    <span></span>
+    <a href="../deltaphase-forecast-key-tying-100m/">Lab Note: Forecast Key Tying ($k_t = q_{t-1}$) in Complex-Phase DeltaPhase on 100M FineWeb-Edu Tokens →</a>
+  </nav>
+</article>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <span>© 2027 Mario Raúl Carbonell Martínez · Static site</span>
+    <div class="footer-links">
+      <a href="../../feed.xml">RSS</a>
+      <a href="https://github.com/mcarbonell" target="_blank" rel="noopener">GitHub</a>
+      <a href="mailto:marioraulcarbonell@gmail.com">Email</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

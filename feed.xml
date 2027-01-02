@@ -6,7 +6,21 @@
     <atom:link href="https://mcarbonell.github.io/feed.xml" rel="self" type="application/rss+xml" />
     <description>Independent AI researcher in Valencia. Classical algorithms, hardware-aware architectures, zeroth-order optimisation, agent control and mechanistic interpretability.</description>
     <language>en</language>
-    <lastBuildDate>Sat, 02 Jan 2027 11:33:35 +0000</lastBuildDate>
+    <lastBuildDate>Sat, 02 Jan 2027 17:57:12 +0000</lastBuildDate>
+    <item>
+      <title>Lab Note: Forecast Key Tying ($k_t = q_{t-1}$) in Complex-Phase DeltaPhase on 100M FineWeb-Edu Tokens</title>
+      <link>https://mcarbonell.github.io/lab/deltaphase-forecast-key-tying-100m/</link>
+      <guid>https://mcarbonell.github.io/lab/deltaphase-forecast-key-tying-100m/</guid>
+      <pubDate>Sat, 02 Jan 2027 00:00:00 +0000</pubDate>
+      <description>Testing Forecast key tying (arXiv:2612.46228) inside DeltaPhase on $S^1$: 100% 3-seed MQAR, and 99.05 vs 106.74 val PPL on a paired 100M-token FineWeb-Edu A100 run with 12.3% fewer non-embedding parameters.</description>
+    </item>
+    <item>
+      <title>Lab Note: Asymmetric N-Gram Dark Knowledge Cuts 27% of Pre-Training Tokens on FineWeb-Edu</title>
+      <link>https://mcarbonell.github.io/lab/asymmetric-ngram-dark-knowledge/</link>
+      <guid>https://mcarbonell.github.io/lab/asymmetric-ngram-dark-knowledge/</guid>
+      <pubDate>Sat, 02 Jan 2027 00:00:00 +0000</pubDate>
+      <description>Combining 0-gram unigram bias initialization with annealed CPU n-gram soft targets (single-LSE fused loss, 58 MB VRAM) drops 100M-token FineWeb-Edu PPL from 97.00 to 85.37 across 2 seeds (-12.0%) and persists at 300M tokens (50.56 vs 52.62).</description>
+    </item>
     <item>
       <title>The Deep Blue to Fritz Law: Why Compute Bans Don&#x27;t Hold</title>
       <link>https://mcarbonell.github.io/blog/the-deep-blue-to-fritz-law-why-compute-bans-dont-hold/</link>
