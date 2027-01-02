@@ -28,9 +28,9 @@ SITE_DESC = (
     "architectures, zeroth-order optimisation, agent control and mechanistic interpretability."
 )
 
-# Optional analytics & Search Console verification (fill when ready)
-GA_MEASUREMENT_ID = ""          # e.g. "G-XXXXXXXXXX"
-GSC_VERIFICATION_TOKEN = ""     # e.g. "google-site-verification content token"
+# Analytics & Search Console verification
+GTM_TAG_ID = "GTM-WPV77VV2"
+GSC_VERIFICATION_TOKEN = "DtvA4NK-ix8F1ScNKET9KN4hoJCULSHAsAL4CtKii3A"
 
 KATEX_HEAD = """<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
@@ -315,12 +315,12 @@ def page_shell(
         else ""
     )
     ga_tag = (
-        f"""<script async src="https://www.googletagmanager.com/gtag/js?id={html.escape(GA_MEASUREMENT_ID, quote=True)}"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','{html.escape(GA_MEASUREMENT_ID, quote=True)}');</script>\n"""
-        if GA_MEASUREMENT_ID
+        f"""<script async src="https://www.googletagmanager.com/gtm.js?id={html.escape(GTM_TAG_ID, quote=True)}"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());</script>\n"""
+        if GTM_TAG_ID
         else ""
     )
-    footer_note = "Static site" if GA_MEASUREMENT_ID else "Static, zero trackers"
+    footer_note = "Static site" if GTM_TAG_ID else "Static, zero trackers"
     return f"""<!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
